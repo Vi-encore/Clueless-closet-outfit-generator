@@ -1,200 +1,39 @@
 schema: spec-driven
 
-# Constraints an agent cannot infer from the code. Background docs live in docs/.
+# Constraints an agent cannot infer from the code, kept short on purpose: this text is sent with
+# every OpenSpec instruction. Point to a document rather than restating it, and never append a
+# change's history here - that is what openspec/changes/archive/ holds.
 context: |
-  Clueless Closet: a multi-user digital wardrobe and outfit generator, a PWA for phone and desktop.
-  Status: roadmap steps 1 to 4 are done - packages/core and apps/api, a NestJS 12 ESM app with
-  GET /health, settings validated from the environment, global zod validation, POST /outfits/score,
-  Swagger at /docs, and PostgreSQL in Docker Compose with Prisma 7, holding User and Item.
-  Step 4 added accounts and authentication: argon2 passwords, a short JWT access token, a rotating
-  refresh token stored only as a hash, a global guard with @Public for the open routes, and
-  AuthService.verifyAccessToken for callers outside HTTP. The documentation is not served when
-  NODE_ENV is production, and it carries a bearer scheme that @Public lifts, so the padlocks follow
-  the guard. Step 5 added the wardrobe itself: POST/GET/PATCH/DELETE on /items, every query
-  scoped to the owner, somebody else's item answered 404 rather than 403, and DELETE archiving
-  rather than removing. Step 6 is split in two changes: `add-friends` is done - requests, blocking,
-  a friendship then kept as one row per sorted pair, and a friend reading the items marked `friends` - and `add-chat`
-  is done too: a Socket.IO gateway that identifies a connection in handshake middleware rather than in
-  handleConnection, a conversation created by its first message, messages stored under an id the client
-  generates so a resend is not a second message, history and catching up over REST. Step 7 is next.
-  Step 7 added photo storage: a StorageService over the S3 API, presigned URLs in both directions,
-  a key that names its owner so a captured one is useless, and a link to the photograph on every item
-  the API returns. Tests run against a local object store in Compose (Chainguard's MinIO rebuild);
-  Backblaze B2 is a change of settings. Step 8 was split in four and all of it is done, except proving
-  the chat on a real phone, which needs the tunnel and closes at step 11. `arrange-code-by-feature`
-  then rearranged the client by feature, and `split-friendship-rows` made a relation two Friendship
-  records, one held by each person (`userId`, `otherUserId`, `status`, `requestedByMe`, `blocked`), both
-  written in one transaction by FriendsService (ADR-0016). `cache-server-data` then put the client's
-  server data behind TanStack Query (ADR-0017). Step 9 is split in two: `restore-archived-items` (an
-  "Архів" choice in the wardrobe's filter, kept in `?status=archived`, and `POST /items/:id/restore`,
-  idempotent like archiving), then `add-item-capture`: the photo is read, made smaller and cut out in the
-  browser (`@imgly/background-removal`, model `isnet_fp16`, imported lazily), both images go to storage
-  (`photoOriginalKey`, `photoCutoutKey`, answered as `photoUrl` and `cutoutUrl`), colors come from the
-  cut-out's pixels (`colorsFromPixels` in core), and the form covers every tag, filled from a
-  `TagSuggestion` (core). The `TaggingProvider` moved to step 15. A 400 from validation keeps the paths
-  it names on `ApiError.fields`. Step 10 is split in three: `add-outfit-generator` (`generateOutfits` in
-  core: a base of top + bottom or a one-piece, hard filters, top-K with noise and a weighted random pick
-  from a `random` the caller passes, then the best shoes and outerwear added greedily, `mustInclude`,
-  `exclude`, `seen`; `SYSTEM_OCCASIONS` as constants; every threshold in one `Tuning`, `DEFAULT_TUNING`),
-  then `add-outfits-api` (tables `Outfit` with the occasion as a code, `OutfitItem`, `WearLog` unique per
-  outfit and `@db.Date`; every generated outfit is stored; generate, read, saved list, reaction, save,
-  and "wore it today" dated by `User.timezone`, counting on the items in one transaction), then
-  `add-outfit-screens`: `features/outfits/` (`/outfits` with `?occasion=` and `?with=`, `/outfits/saved`,
-  `/outfits/:id`), one `OutfitPanel` read from the outfit's cache entry, and the 2D doll: one SVG
-  mannequin with relative anchors and `autoFit(slot, anchors)`, auto-fit only, no `dollFit` yet.
-  Cut-outs are cropped to the item at capture.
-  `add-web-shell` added apps/web: React 19, Vite 8, React Router 8, Tailwind v4 with 98.css in the
-  `components` layer, `Window` and `Taskbar`, every word a person reads in src/i18n/uk.ts, and tests
-  in jsdom with Testing Library and MSW. The access token lives only in memory, a session has three
-  states because a reload has to ask the API, and the refresh is single-flight. The API gained
-  POST /auth/sign-out, CORS from `WEB_ORIGINS`, security headers, and `COOKIE_SAMESITE`. Development
-  calls the API directly with no proxy; the tunnel in step 11 is the one exception (docs/poc.md).
-  `add-wardrobe-screens` added the wardrobe list, adding an item with a photograph, and an item's
-  card with sharing and archiving. @closet/core is now in the client, and every code has a label in
-  uk.ts. The bucket has CORS rules set by the `storage:cors` script from `WEB_ORIGINS`, a second copy
-  of that list which has to be run again when it changes; MinIO has no such rules, so only Backblaze
-  can prove them. Upload URLs carry no checksum. `POST /items` requires a photograph, though the column
-  stays nullable for older rows. A failed form opens `ErrorDialog`; a failed load stays a line of text.
-  Archived items have no screen yet: step 9 in the roadmap carries it.
-  `add-friends-screens` added the friends screen, a friend's wardrobe and the desktop's shortcuts, with
-  `ConfirmDialog` before removing or blocking. Each side of a relation holds its own block, so the server
-  knows both and a person sees only theirs (ADR-0013). Whether a list of people belongs here at all is
-  an open question in docs/README.md; step 11 carries an invitation link instead.
-  `add-chat-screens` added the chat: one connection owned by `ChatProvider` under the session, renewing
-  a token when a handshake is refused, conversations with unread counts through `lastReadAt`, a message
-  that appears at once under a client id and settles on the acknowledgement, everything merged by id,
-  catching up with `after` on reconnecting, and `typing`, which is never stored. A socket has its own
-  CORS, through `OriginIoAdapter`. A conversation stays readable for whoever blocked and for a former
-  friend, with no way to write, answers 404 to the person blocked, and is listed only where it opens.
-  Nobody has a conversation with themselves: their own name answers 404 like a stranger's. Feature flags
-  (ADR-0020): FLAG_DEFAULTS in @closet/core, FEATURES_ON / FEATURES_OFF in the API's settings (an unknown
-  name stops startup), a public GET /flags, and useFlag(name) in the client, which falls back to the
-  default; photoCutout off skips the background model. A phone reaches the app through one Cloudflare
-  Quick Tunnel to Vite's phone mode (`pnpm dev:phone`, apps/web/vite.server.ts): /api is proxied to the API
-  (WebSockets and the refresh cookie's path included), /storage to MinIO, and the API's S3_PUBLIC_URL=/storage
-  puts photo links under it; docs/poc.md has the steps. Each connection joins a room per person
-  (apps/api/src/realtime, RealtimeService.toPerson); FriendsService sends `friends:changed` (no payload)
-  to whoever a relation change affects, never to somebody blocked who could see nothing, and the client
-  refreshes its people and conversations on it; the desktop counts waiting requests (`live-friends`).
-  The client is installable (`add-pwa`, vite-plugin-pwa in apps/web/vite.pwa.ts): a Workbox service worker
-  in builds only, precaching the shell and never /api or /storage; features/install offers Chrome's
-  prompt or Safari's steps on the desktop; `pnpm preview:phone` serves a phone-mode build on 4173.
-  `add-invite-link` closed step 11: a person shares `/friends?add=<username>` through shared/platform's
-  shareLink (share sheet, else clipboard, else shown), and opening it offers to ask without asking the API
-  who it is, sending nothing until pressed. `add-diary-api` opened step 12 with apps/api/src/diary over
-  WearLog: GET /diary?month=, GET /diary/memories (the same day a year and a month ago, from a CLOCK
-  provider tests replace, via createDatabaseApp's `prepare`), POST /diary/upload-url and PATCH /diary/:id
-  (note and photo). Keys name their folder (`keyFor`/`ownerOf` take 'items' | 'diary'), and each folder
-  refuses the other's keys. OutfitsService.describe is public so the diary answers outfits the same way.
-  `add-diary-screens` closed it in apps/web/src/features/diary: /diary?month= is a Monday-first <table>
-  (aria-busy while its month loads; a photo, else outfits' DollFigure, the doll without its controls),
-  /diary/:date reads its month's query and saves note and photo (wardrobe's readPhoto, never cut out;
-  the answer replaces the record in the month's cache), and the desktop shows Memories, which renders
-  nothing when empty or failing. "Wore it" links to /diary/<date> by address only, so outfits and diary
-  never import each other. The web test server answers /diary/memories with [] by default.
-  The phone check added: the doll's backdrop is chosen per outfit by WCAG contrast with each item's main
-  colour (BACKDROPS light/middle/dark in outfits/doll), `.secondary` draws a link or label that acts as a
-  98.css button beside the one `.action`, saved outfits are cards, and vite.pwa.ts sets skipWaiting and
-  clientsClaim, without which an update waited for every tab to close. iPhone photo orientation is unchecked.
-  `edit-item-colors` lets a person set an item's colours by hand, on the new item form and on its card
-  (ItemColors, PATCH /items/:id with `colors`, which the API already took). features/wardrobe ColorEditor
-  replaced ColorList; withFamily/withAdded/withoutColor in wardrobe.utils. A colour named by hand carries
-  COLOR_SWATCHES[family] from core and keeps its share; an added one takes LEAST_COLOR_SHARE (0.1), the
-  same floor colors-from-pixels uses, or the whole item when it is the only one.
-  `recut-item-photos` came from the same phone check: the trim counts alpha above 64 as the item (HAZE),
-  since a model's specks of 9-13 kept a third of a picture empty; a failed cut-out shows failureOf(error)
-  under the message; the card's RecutPhoto cuts a saved item out again (cutOutAgain fetches the original
-  with `no-store`, replaceCutout uploads and patches photoCutoutKey, the API removes the old one), which
-  needs GET in the bucket's CORS rules; the form turns a photo a quarter clockwise (turn, cut-out with it);
-  and a remembered "Показати манекен" (use-mannequin, localStorage) hides the figure on every doll. The
-  landscape failures in Chrome went away once updates took over at once: they were a mixed old client.
-  `show-cutout-progress` shows a <progress> (98.css's segmented look, in wardrobe.css) while a background
-  is cut out, on the form and on the card: cutoutProgress folds the library's `fetch:<file>` byte reports
-  (summed over every file seen) and `compute:<step>` quarters into a phase and a fraction (fractionOf).
-  `add-stats-api` opened step 13 with apps/api/src/stats: GET /stats (groupBy per slot, the main colour
-  folded in TypeScript with core's mainColor, the five most worn, cost per wear in whole cents as strings,
-  priced but unworn apart) and GET /stats/unworn?days=30|90|180 (raw keyset query through Prisma.sql on
-  coalesce(lastWornAt, createdAt) and id, an opaque base64url cursor refused by validation if it is not
-  ours, the same limit as other pages). A CLOCK of its own, as the diary's, fixes "today" in tests.
-  `add-stats-screens` closed step 13 in apps/web/src/features/stats: /stats?days= shows the share worn,
-  pie charts by slot and main colour drawn by CSS conic-gradient with a legend of every number, the most
-  worn as .segmented-bar bars (shared/styles/retro.css), cost per wear, and "Давно не вдягала" a dozen at
-  a time with archiving in the row (a reason required, as on the card). Sheet moved to shared/ui; Item
-  carries wearCount and lastWornAt; pluralUk is in shared/i18n/i18n.utils.ts, and tests name its forms
-  one/few/many because Cyrillic lives only in uk.ts. The same phone checks centred and paired buttons,
-  tinted the reactions, made friends cards (name above the buttons under 480px) and scaled the select arrow.
-  `drop-cutout-strays`: cutOut draws the model's answer on a canvas, dropStrays (photo/trim.ts) labels the
-  opaque islands with 8-neighbour flood fill and clears every one under a quarter of the largest (a pair
-  of shoes stays, a scrap goes), then opaqueBox trims. Archiving buttons wear .danger (shared, red tint).
-  `show-password-toggle`: shared/ui/password-field.tsx puts a "Показати пароль" checkbox under the password
-  on signing in and up; only the input's type changes, so a manager's fill and the sent value stay.
-  Server data goes through TanStack Query (ADR-0017): one
-  QueryClient per mounted App, no retries, keys and options in each feature's <feature>.queries.ts with
-  the broadest part first, a change refreshing the prefixes it touches after the API answers, and the
-  cache emptied by app/forget-between-people.tsx when a session ends. A list read a page at a time is an
-  infinite query drawn through shared/hooks/shown-pages.ts. Forms keep useFormSubmit; the session and
-  the chat connection stay contexts, and an open conversation's messages stay in useConversation, since
-  they arrive live and are merged by id. Client tests talk to a real Socket.IO server in the test process. Client screens are checked by the author in a browser as they
-  are built, and that feedback shapes them, so plan for a look at each group rather than only at the end.
-  `close-known-gaps` tidied four things:
-  emails are normalised before storage and lookup, both item list routes answer `{ items, nextCursor }`
-  rather than an array, `issue()` clears a user's expired refresh tokens, and rate limiting is on with
-  `TRUST_PROXY` deciding who the caller is. Tests that need the database are a
-  separate script, test:db; pnpm test runs without a container. Background docs are in docs/ (English):
-  start with docs/README.md and docs/roadmap.md. docs/uk/ is a frozen Ukrainian archive: never edit it or use it as a source.
+  Clueless Closet: a multi-user wardrobe that makes outfits, a PWA for phone and desktop, in the
+  spirit of Cher's closet from Clueless. A free proof of concept: no paid service, no payment card.
 
-  Learning project: the author writes the application code (apps/, packages/) to learn NestJS.
-  Claude plans, gives pointers and reviews. Exception: Claude writes the tests, from the spec scenarios,
-  before the author implements. Claude writes application code only when the author asks for it
-  ("покажи рішення" / "напиши й поясни"); the author may switch a whole step to that mode.
-  Steps 2 to 8a were switched that way: Claude writes the application code and explains it, while the
-  author steers the decisions and reviews. The author has said this stands until they say otherwise.
+  Stack: pnpm monorepo. packages/core is pure TypeScript (vocabularies, scoring, the generator).
+  apps/api is NestJS 12 (ESM) + Prisma 7 + PostgreSQL + Socket.IO, photos in S3-compatible storage
+  through presigned URLs. apps/web is React 19 + Vite 8 + React Router 8 + TanStack Query 5, with
+  Tailwind v4 over 98.css. packages/conventions checks the code rules in every package.
 
-  Languages: chat with the author is Ukrainian; every OpenSpec artifact and doc is English;
-  user-facing UI strings are Ukrainian.
+  Languages: chat with the author is Ukrainian; every OpenSpec artifact, doc and commit is English;
+  every word a person reads in the client comes from apps/web/src/shared/i18n/uk.ts.
 
-  Decided stack: pnpm workspaces monorepo; packages/core is pure TypeScript (domain + outfit algorithm,
-  Vitest, no Nest or database imports); apps/api is NestJS + Prisma + PostgreSQL (Neon); apps/web is
-  React + Vite PWA with 98.css + Tailwind v4. Files go to S3-compatible storage through presigned URLs
-  (Backblaze B2 for the PoC). Auto-tagging goes through a TaggingProvider interface (Gemini free tier).
+  Way of working: Claude writes the code group by group and the author steers and reviews. Each group
+  starts with its tests, from the spec scenarios. Commit and push only when the author asks, on dev;
+  main changes through a pull request, and an OpenSpec archive goes in a pull request of its own.
+  Client screens are checked by the author in a browser and on a phone as they are built.
 
-  Budget: the proof of concept must cost nothing and need no payment card on any service.
+  Rules that bind every change, each with its record:
+  - Every query on user data names its owner; somebody else's record is a 404 (ADR-0002, ADR-0003).
+  - Vocabularies live once in packages/core; the database keeps codes, uk.ts the labels (ADR-0009).
+  - Shapes in *.interfaces.ts, one thing per file, constants apart from logic, files named for their
+    kind, no `any` (ADR-0015, ADR-0018, ADR-0019; CLAUDE.md "Code rules").
+  - The client is arranged by feature, reached through each feature's index.ts (ADR-0014); server
+    data goes through TanStack Query (ADR-0017); feature flags are a core vocabulary (ADR-0020).
+  - Photos of people and body measurements never go to AI providers and are not shared by default.
+  - pnpm test runs with no container; tests that need the database are test:db (ADR-0006).
 
-  Conventions: UUID ids; timestamptz; item tag vocabularies are defined once in packages/core and
-  everything else derives from them; the database stores codes and the UI dictionary holds labels.
-  Every query on user data is scoped to its owner (IDOR protection is mandatory).
-  Privacy: photos of people and body measurements are never sent to AI providers and are not shared by default.
-
-  Where code lives: a service file holds its service. Every interface, every type alias written by
-  hand and every object type that would be spelled in place (props, router state, a query's rows, a
-  return type) goes in <module>.interfaces.ts and is imported; only a type computed from a value with
-  `typeof` (z.infer, `(typeof LIST)[number]`) stays beside that value. Shapes only tests read go in
-  test/test.interfaces.ts. Nothing is typed `any`: use `unknown` and narrow it. packages/conventions
-  checks both in every package (ADR-0015). Anything two files could want, or that takes a paragraph to
-  explain, gets its own module (src/pagination.ts, src/sorted-pair.ts, src/prisma/errors.ts are the
-  existing ones in the API). That is a reaction to what happened twice: a helper written inside the
-  service that first needed it, then written again, differently, by the next service that needed the
-  same rule. Check those three modules before writing a helper. A file is named for its module, a URL
-  for its resource, so chat.controller.ts can serve /conversations.
-  One thing per file (ADR-0018): a component, a hook or a class has its file to itself, with nothing
-  else at its top level. Its helper functions go to <folder>.utils.ts, the constants they share to
-  <folder>.constants.ts, another component to a file named for it, another hook to its own use-*.ts.
-  An exported constant never shares a file with an exported function, class or component (a value
-  made by a call counts as a constant, a const holding an arrow as a function); a private constant
-  may stay in a utils file. Queries files export functions only. Tests and fixtures are exempt.
-  packages/conventions checks both (crowdedFiles, exportsMixedWithConstants).
-  apps/web is arranged by feature (ADR-0014): features/<feature>/ holds a feature's API calls
-  (<feature>.api.ts), interfaces, hooks, screens, stylesheet and spec, and is reached only through its
-  index.ts; shared/ holds what several features use and imports no feature; app/ holds the routes,
-  providers and shell. A feature's stylesheet is imported by index.css into the `components` layer,
-  never by a component. A context stays in a file apart from its provider, and imports carry no
-  extension.
-
-  Decisions: a change records its own in its design.md. A decision that will bind work beyond that
-  change also gets a record in docs/adr/ - numbered, never edited once accepted, superseded by a new
-  one when it changes. Read docs/adr/README.md before proposing something that contradicts one.
-
-  Roadmap: each step in docs/roadmap.md maps to one change id listed there.
+  Where to look: docs/README.md, then docs/roadmap.md (each step and its changes); docs/adr/README.md
+  lists every decision, to read before proposing something that contradicts one; openspec/specs/ is
+  the current behaviour; openspec/changes/archive/<date>-<change>/ is how each part came to be.
+  docs/uk/ is a frozen archive: never edit it or use it as a source.
 
 rules:
   proposal:
