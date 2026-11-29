@@ -19,9 +19,7 @@ export function DollFigure({
   const base = useBase();
   const mannequin = given ?? base.mannequin;
   const skinTone = givenTone === undefined ? base.skinTone : givenTone;
-  const worn = fittedOf(items, mannequin.anchors).sort(
-    (a, b) => a.placement.layer - b.placement.layer,
-  );
+  const worn = fittedOf(items, mannequin).sort((a, b) => a.placement.layer - b.placement.layer);
   // Chosen by what is on the doll only: an item beside it is shown on the window's grey.
   const backdrop = backdropFor(worn.map(({ item }) => item));
   const [shown] = useMannequinShown();

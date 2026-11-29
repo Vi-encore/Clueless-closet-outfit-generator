@@ -650,3 +650,89 @@ describe('Requirement: A wardrobe is read a page at a time', () => {
     expect(response.status).toBe(404);
   });
 });
+
+describe('Requirement: An item keeps its fit on the doll', () => {
+  const fit = { x: 0.1, y: -0.05, scale: 1.2, rotation: 5 };
+
+  it('Scenario: A fit is kept', async () => {
+    const cher = await register('cher');
+    const created = await postItem(cher, blouse);
+
+    const response = await patchItem(cher, created.body.id, { dollFit: fit });
+
+    expect(response.status).toBe(200);
+    expect(response.body.dollFit).toEqual(fit);
+    expect((await getItem(cher, created.body.id)).body.dollFit).toEqual(fit);
+    expect((await listItems(cher)).body.items[0].dollFit).toEqual(fit);
+  });
+
+  it('starts with no fit, and keeps it through a change of tags', async () => {
+    const cher = await register('cher');
+    const created = await postItem(cher, blouse);
+    expect(created.body.dollFit).toBeNull();
+
+    await patchItem(cher, created.body.id, { dollFit: fit });
+    const renamed = await patchItem(cher, created.body.id, { name: 'Ivory blouse' });
+
+    expect(renamed.body.dollFit).toEqual(fit);
+  });
+
+  it('Scenario: A fit past its limits', async () => {
+    const cher = await register('cher');
+    const created = await postItem(cher, blouse);
+    await patchItem(cher, created.body.id, { dollFit: fit });
+
+    const response = await patchItem(cher, created.body.id, { dollFit: { ...fit, scale: 5 } });
+
+    expect(response.status).toBe(400);
+    expect(errorPaths(response.body)).toContain('dollFit.scale');
+    expect((await getItem(cher, created.body.id)).body.dollFit).toEqual(fit);
+  });
+
+  it('Scenario: Back to auto-fit', async () => {
+    const cher = await register('cher');
+    const created = await postItem(cher, blouse);
+    await patchItem(cher, created.body.id, { dollFit: fit });
+
+    const response = await patchItem(cher, created.body.id, { dollFit: null });
+
+    expect(response.status).toBe(200);
+    expect(response.body.dollFit).toBeNull();
+    expect((await getItem(cher, created.body.id)).body.dollFit).toBeNull();
+  });
+
+  it('Scenario: A new cut-out', async () => {
+    const cher = await register('cher');
+    const created = await postItem(cher, {
+      ...blouse,
+      photoCutoutKey: `items/${cher.id}/${randomUUID()}.webp`,
+    });
+    await patchItem(cher, created.body.id, { dollFit: fit });
+
+    const response = await patchItem(cher, created.body.id, {
+      photoCutoutKey: `items/${cher.id}/${randomUUID()}.webp`,
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.body.dollFit).toBeNull();
+  });
+
+  it('keeps the fit when the same cut-out is sent again', async () => {
+    const cher = await register('cher');
+    const cutout = `items/${cher.id}/${randomUUID()}.webp`;
+    const created = await postItem(cher, { ...blouse, photoCutoutKey: cutout });
+    await patchItem(cher, created.body.id, { dollFit: fit });
+
+    const response = await patchItem(cher, created.body.id, { photoCutoutKey: cutout });
+
+    expect(response.body.dollFit).toEqual(fit);
+  });
+
+  it('answers a malformed stored fit as none', async () => {
+    const cher = await register('cher');
+    const created = await postItem(cher, blouse);
+    await prisma.item.update({ where: { id: created.body.id }, data: { dollFit: { x: 'left' } } });
+
+    expect((await getItem(cher, created.body.id)).body.dollFit).toBeNull();
+  });
+});

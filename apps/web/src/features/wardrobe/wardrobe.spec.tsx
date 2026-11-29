@@ -1379,3 +1379,14 @@ describe('Requirement: Cutting out shows how far it has got', () => {
     expect(await bar()).toHaveAttribute('value', '25');
   });
 });
+
+describe('Requirement: The photo step advises how to lay an item', () => {
+  it('Scenario: The advice', async () => {
+    signedIn();
+    renderApp('/wardrobe/new');
+
+    const photo = await screen.findByRole('group', { name: uk.newItem.photo });
+
+    expect(within(photo).getByText(uk.newItem.photoAdvice)).toBeInTheDocument();
+  });
+});

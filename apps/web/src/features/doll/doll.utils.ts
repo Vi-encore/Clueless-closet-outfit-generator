@@ -1,9 +1,9 @@
 import { uk } from '../../shared/i18n/uk';
 import type { Item } from '../wardrobe';
-import { autoFit } from './auto-fit';
+import { placed } from './auto-fit';
 import { BODY_LIMITS, type MeasurementKey } from '@closet/core';
 import { BACKDROPS, MANNEQUIN_HIDDEN, TYPICAL, type Backdrop } from './doll.constants';
-import type { Anchors, Fitted, Placement } from './doll.interfaces';
+import type { Fitted, Frame, Placement } from './doll.interfaces';
 import { MANNEQUIN } from './mannequin';
 
 export const nameOf = (item: Item) => item.name ?? uk.types[item.type];
@@ -11,20 +11,27 @@ export const nameOf = (item: Item) => item.name ?? uk.types[item.type];
 /**
  * The items that go on the doll, each with its cut-out and its place. An item without a
  * cut-out would be its whole photograph, background and all, so it is left off. Places are
- * by the standard mannequin's lines unless another base's are given.
+ * on the standard mannequin unless another base is given.
  */
-export function fittedOf(items: readonly Item[], anchors: Anchors = MANNEQUIN.anchors): Fitted[] {
+export function fittedOf(items: readonly Item[], frame: Frame = MANNEQUIN): Fitted[] {
   return items.flatMap((item) => {
-    const placement = autoFit(item.slot, anchors);
+    const placement = placed(item, frame);
     return item.cutoutUrl !== null && placement !== null
       ? [{ item, src: item.cutoutUrl, placement }]
       : [];
   });
 }
 
-/** Position and width only: with no height the browser keeps the image's proportions. */
-export function positioned({ left, top, width, layer }: Placement) {
-  return { left: `${left}%`, top: `${top}%`, width: `${width}%`, zIndex: layer };
+/**
+ * Position and width only: with no height the browser keeps the image's proportions. A
+ * tilt turns the picture about its centre, and a straight one carries no transform.
+ */
+export function positioned({ left, top, width, layer, rotation }: Placement) {
+  const at = { left: `${left}%`, top: `${top}%`, width: `${width}%`, zIndex: layer };
+
+  return rotation === 0
+    ? at
+    : { ...at, transform: `rotate(${rotation}deg)`, transformOrigin: 'center' };
 }
 
 /** Relative luminance of `#rrggbb`, as WCAG defines it: 0 for black, 1 for white. */

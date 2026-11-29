@@ -1,6 +1,9 @@
+import type { ItemType, Slot } from '@closet/core';
 import { describe, expect, it } from 'vitest';
-import { autoFit } from './auto-fit';
+import { anItem } from '../../../test/api-fixtures';
+import { autoFit, placed } from './auto-fit';
 import { FIT } from './doll.constants';
+import { positioned } from './doll.utils';
 import { MANNEQUIN } from './mannequin';
 
 const { anchors } = MANNEQUIN;
@@ -8,9 +11,12 @@ const { anchors } = MANNEQUIN;
 /** Percent of the frame, as a placement is written. */
 const percent = (fraction: number) => fraction * 100;
 
+/** An item of a slot and type, as auto-fit reads it. */
+const kind = (slot: Slot, type: ItemType) => ({ slot, type });
+
 describe('Requirement: The doll wears the outfit', () => {
   it('Scenario: A top sits on the shoulders', () => {
-    const placement = autoFit('top', anchors);
+    const placement = autoFit(kind('top', 't_shirt'), anchors);
     const width = percent(anchors.shoulderWidth * FIT.top);
 
     expect(placement).toEqual({
@@ -18,32 +24,129 @@ describe('Requirement: The doll wears the outfit', () => {
       width,
       left: 50 - width / 2,
       layer: 2,
+      rotation: 0,
     });
   });
 
   it('places a bottom from the waist, as wide as the hips allow', () => {
-    const placement = autoFit('bottom', anchors);
+    const placement = autoFit(kind('bottom', 'jeans'), anchors);
 
     expect(placement?.top).toBe(percent(anchors.waistY));
     expect(placement?.width).toBe(percent(anchors.hipWidth * FIT.bottom));
   });
 
   it('places a one-piece and outerwear from the shoulders, and shoes at the ankles', () => {
-    expect(autoFit('one_piece', anchors)?.top).toBe(percent(anchors.shoulderY));
-    expect(autoFit('outerwear', anchors)?.top).toBe(percent(anchors.shoulderY));
-    expect(autoFit('shoes', anchors)?.top).toBe(percent(anchors.ankleY));
-    expect(autoFit('shoes', anchors)?.width).toBe(percent(anchors.feetWidth * FIT.shoes));
+    expect(autoFit(kind('one_piece', 'dress'), anchors)?.top).toBe(percent(anchors.shoulderY));
+    expect(autoFit(kind('outerwear', 'coat'), anchors)?.top).toBe(percent(anchors.shoulderY));
+    expect(autoFit(kind('shoes', 'boots'), anchors)?.top).toBe(percent(anchors.ankleY));
+    expect(autoFit(kind('shoes', 'boots'), anchors)?.width).toBe(
+      percent(anchors.feetWidth * FIT.shoes),
+    );
   });
 
   it('Scenario: Layers', () => {
-    const layer = (slot: Parameters<typeof autoFit>[0]) => autoFit(slot, anchors)?.layer ?? 0;
+    const layer = (slot: Slot, type: ItemType) => autoFit(kind(slot, type), anchors)?.layer ?? 0;
 
-    expect(layer('bottom')).toBeLessThan(layer('top'));
-    expect(layer('top')).toBeLessThan(layer('outerwear'));
-    expect(layer('outerwear')).toBeLessThan(layer('shoes'));
+    expect(layer('bottom', 'jeans')).toBeLessThan(layer('top', 't_shirt'));
+    expect(layer('top', 't_shirt')).toBeLessThan(layer('outerwear', 'coat'));
+    expect(layer('outerwear', 'coat')).toBeLessThan(layer('shoes', 'boots'));
   });
 
   it('leaves accessories off the doll', () => {
-    expect(autoFit('accessory', anchors)).toBeNull();
+    expect(autoFit(kind('accessory', 'bag'), anchors)).toBeNull();
+  });
+
+  it('Scenario: A narrower type', () => {
+    const width = (slot: Slot, type: ItemType) => autoFit(kind(slot, type), anchors)?.width ?? 0;
+
+    expect(width('top', 'tank_top')).toBeLessThan(width('top', 't_shirt'));
+    expect(width('top', 'crop_top')).toBeLessThan(width('top', 't_shirt'));
+    expect(width('top', 'hoodie')).toBeGreaterThan(width('top', 't_shirt'));
+    expect(width('bottom', 'leggings')).toBeLessThan(width('bottom', 'jeans'));
+  });
+
+  it('keeps every type of a slot centred on its line', () => {
+    const tank = autoFit(kind('top', 'tank_top'), anchors);
+
+    expect(tank?.top).toBe(percent(anchors.shoulderY));
+    expect((tank?.left ?? 0) + (tank?.width ?? 0) / 2).toBeCloseTo(50, 10);
+  });
+});
+
+describe("Requirement: The doll wears the outfit - an item's own fit", () => {
+  const tee = anItem({ slot: 'top', type: 't_shirt' });
+  const auto = autoFit(tee, anchors);
+  const line = percent(anchors.shoulderWidth);
+
+  it('places an item with no fit where auto-fit puts it', () => {
+    expect(placed(tee, MANNEQUIN)).toEqual(auto);
+  });
+
+  it("Scenario: An item's own fit", () => {
+    const fitted = placed(
+      { ...tee, dollFit: { x: 0.1, y: 0, scale: 1.2, rotation: 0 } },
+      MANNEQUIN,
+    );
+
+    expect(fitted?.width).toBeCloseTo((auto?.width ?? 0) * 1.2, 10);
+    expect((fitted?.left ?? 0) + (fitted?.width ?? 0) / 2).toBeCloseTo(50 + 0.1 * line, 10);
+    expect(fitted?.top).toBe(auto?.top);
+  });
+
+  it('moves an item down by widths of its line, and tilts it', () => {
+    const fitted = placed(
+      { ...tee, dollFit: { x: 0, y: 0.25, scale: 1, rotation: -8 } },
+      MANNEQUIN,
+    );
+
+    // Down is measured in the same widths as across, so in percent of the frame's height
+    // it is scaled by the frame's proportions.
+    const ratio = MANNEQUIN.width / MANNEQUIN.height;
+    expect(fitted?.top).toBeCloseTo((auto?.top ?? 0) + 0.25 * line * ratio, 10);
+    expect(fitted?.rotation).toBe(-8);
+  });
+
+  it('measures a bottom by the hips and shoes by the feet', () => {
+    const jeans = anItem({ slot: 'bottom', type: 'jeans' });
+    const boots = anItem({ slot: 'shoes', type: 'boots' });
+    const shift = { x: 0.5, y: 0, scale: 1, rotation: 0 };
+    const centre = (placement: ReturnType<typeof placed>) =>
+      (placement?.left ?? 0) + (placement?.width ?? 0) / 2;
+
+    expect(centre(placed({ ...jeans, dollFit: shift }, MANNEQUIN))).toBeCloseTo(
+      50 + 0.5 * percent(anchors.hipWidth),
+      10,
+    );
+    expect(centre(placed({ ...boots, dollFit: shift }, MANNEQUIN))).toBeCloseTo(
+      50 + 0.5 * percent(anchors.feetWidth),
+      10,
+    );
+  });
+
+  it('follows the base: the same fit moves further on wider shoulders', () => {
+    const wide = { ...anchors, shoulderWidth: anchors.shoulderWidth * 1.5 };
+    const fit = { x: 0.2, y: 0, scale: 1, rotation: 0 };
+    const centre = (on: typeof anchors) => {
+      const placement = placed({ ...tee, dollFit: fit }, { ...MANNEQUIN, anchors: on });
+      return (placement?.left ?? 0) + (placement?.width ?? 0) / 2 - 50;
+    };
+
+    expect(centre(wide)).toBeCloseTo(centre(anchors) * 1.5, 10);
+  });
+
+  it('still leaves an accessory off, fit or not', () => {
+    const bag = anItem({ slot: 'accessory', type: 'bag' });
+
+    expect(
+      placed({ ...bag, dollFit: { x: 0, y: 0, scale: 1, rotation: 0 } }, MANNEQUIN),
+    ).toBeNull();
+  });
+
+  it('tilts the picture about its centre, and adds nothing when it is straight', () => {
+    const straight = positioned({ left: 10, top: 20, width: 30, layer: 2, rotation: 0 });
+    const tilted = positioned({ left: 10, top: 20, width: 30, layer: 2, rotation: 5 });
+
+    expect(straight).not.toHaveProperty('transform');
+    expect(tilted).toMatchObject({ transform: 'rotate(5deg)', transformOrigin: 'center' });
   });
 });

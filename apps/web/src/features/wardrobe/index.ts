@@ -4,6 +4,7 @@
  * tiles and reads items through the same module, so those two are shared from here.
  */
 export { ItemCard } from './item-card';
+export { ItemFit } from './item-fit';
 export { ItemTile } from './item-tile';
 export { NewItem } from './new-item';
 export { PhotoPreview } from './photo-preview';

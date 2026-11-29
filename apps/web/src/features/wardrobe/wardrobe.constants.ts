@@ -1,3 +1,4 @@
+import type { DollFit } from '@closet/core';
 import type { WardrobeFilter } from './wardrobe.interfaces';
 
 /** Thrown by the archive form and read back in `describeArchiveFailure`, like anything else that stops it. */
@@ -18,4 +19,19 @@ export const itemKeys = {
   lists: () => [...itemKeys.all, 'list'] as const,
   list: ({ slot, status }: WardrobeFilter) => [...itemKeys.lists(), { slot, status }] as const,
   one: (id: string) => [...itemKeys.all, id] as const,
+};
+
+/** A fit that leaves an item where auto-fit put it: where fitting by hand starts. */
+export const FIT_START: DollFit = { x: 0, y: 0, scale: 1, rotation: 0 };
+
+/** How far an arrow key moves an item, in widths of its line; with Shift, further. */
+export const FIT_STEP = 0.02;
+export const FIT_STEP_LARGE = 0.1;
+
+/** Which way each arrow key moves an item, across and down. */
+export const FIT_ARROWS: Readonly<Record<string, readonly [number, number]>> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
 };
