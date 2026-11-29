@@ -12,8 +12,8 @@
 
 ## 3. The doll places by the body
 
-- [ ] 3.1 Claude writes "A marked body" and the unchanged centre of a fitted, unmarked item in `features/doll/auto-fit.spec.ts`; verify they fail
-- [ ] 3.2 Add `BODY_FIT`, placing by the marks in `autoFit`, `centre` on `Placement` used by `placed`, and `bodyMarks` on the web `Item`. Verify the group's tests and `pnpm test` pass
+- [x] 3.1 Claude writes "A marked body" and the unchanged centre of a fitted, unmarked item in `features/doll/auto-fit.spec.ts`; verify they fail
+- [x] 3.2 Add `BODY_FIT`, placing by the marks in `autoFit`, `centre` on `Placement` used by `placed`, and `bodyMarks` on the web `Item`. Verify the group's tests and `pnpm test` pass
 
 ## 4. Marking on the fitting screen
 

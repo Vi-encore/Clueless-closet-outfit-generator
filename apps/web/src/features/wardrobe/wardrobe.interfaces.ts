@@ -1,5 +1,6 @@
 import type {
   ArchiveReason,
+  BodyMarks,
   DollFit,
   FabricType,
   Fit,
@@ -61,6 +62,8 @@ export interface Item {
   lastWornAt: string | null;
   /** Where its owner fitted it on the doll by hand; null for auto-fit. */
   dollFit: DollFit | null;
+  /** Where its body starts and ends across its cut-out; null when not marked. */
+  bodyMarks: BodyMarks | null;
 }
 
 /** One line of a composition as the form holds it, before it is a number. */

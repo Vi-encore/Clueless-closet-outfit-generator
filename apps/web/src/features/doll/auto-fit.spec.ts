@@ -2,7 +2,7 @@ import type { ItemType, Slot } from '@closet/core';
 import { describe, expect, it } from 'vitest';
 import { anItem } from '../../../test/api-fixtures';
 import { autoFit, placed } from './auto-fit';
-import { FIT } from './doll.constants';
+import { BODY_FIT, FIT } from './doll.constants';
 import { positioned } from './doll.utils';
 import { MANNEQUIN } from './mannequin';
 
@@ -25,6 +25,7 @@ describe('Requirement: The doll wears the outfit', () => {
       left: 50 - width / 2,
       layer: 2,
       rotation: 0,
+      centre: 50,
     });
   });
 
@@ -143,10 +144,69 @@ describe("Requirement: The doll wears the outfit - an item's own fit", () => {
   });
 
   it('tilts the picture about its centre, and adds nothing when it is straight', () => {
-    const straight = positioned({ left: 10, top: 20, width: 30, layer: 2, rotation: 0 });
-    const tilted = positioned({ left: 10, top: 20, width: 30, layer: 2, rotation: 5 });
+    const straight = positioned({
+      left: 10,
+      top: 20,
+      width: 30,
+      layer: 2,
+      rotation: 0,
+      centre: 25,
+    });
+    const tilted = positioned({ left: 10, top: 20, width: 30, layer: 2, rotation: 5, centre: 25 });
 
     expect(straight).not.toHaveProperty('transform');
     expect(tilted).toMatchObject({ transform: 'rotate(5deg)', transformOrigin: 'center' });
+  });
+});
+
+describe('Requirement: The doll wears the outfit - a marked body', () => {
+  const sweater = anItem({ slot: 'top', type: 'sweater' });
+  const marked = { ...sweater, bodyMarks: { left: 0.3, right: 0.6 } };
+  const line = percent(anchors.shoulderWidth);
+  /** Where a part of the picture, given as shares of its width, falls on the doll. */
+  const part = (placement: ReturnType<typeof placed>, from: number, to: number) => ({
+    width: (placement?.width ?? 0) * (to - from),
+    middle: (placement?.left ?? 0) + (placement?.width ?? 0) * ((from + to) / 2),
+  });
+
+  it('Scenario: A marked body', () => {
+    const body = part(autoFit(marked, anchors), 0.3, 0.6);
+
+    expect(body.width).toBeCloseTo(line * BODY_FIT.top, 10);
+    expect(body.middle).toBeCloseTo(50, 10);
+  });
+
+  it('is wider overall than the same item unmarked, when its body is a small part of it', () => {
+    expect(autoFit(marked, anchors)?.width ?? 0).toBeGreaterThan(
+      autoFit(sweater, anchors)?.width ?? 0,
+    );
+  });
+
+  it('keeps the body on the centre when the fit sizes it, and moves it by the fit', () => {
+    const grown = placed({ ...marked, dollFit: { x: 0, y: 0, scale: 2, rotation: 0 } }, MANNEQUIN);
+    const moved = placed(
+      { ...marked, dollFit: { x: 0.1, y: 0, scale: 1, rotation: 0 } },
+      MANNEQUIN,
+    );
+
+    expect(part(grown, 0.3, 0.6).width).toBeCloseTo(line * BODY_FIT.top * 2, 10);
+    expect(part(grown, 0.3, 0.6).middle).toBeCloseTo(50, 10);
+    expect(part(moved, 0.3, 0.6).middle).toBeCloseTo(50 + 0.1 * line, 10);
+  });
+
+  it('sizes a bottom by the hips, and leaves shoes as they are', () => {
+    const jeans = anItem({ slot: 'bottom', type: 'jeans', bodyMarks: { left: 0.2, right: 0.8 } });
+    const boots = anItem({ slot: 'shoes', type: 'boots', bodyMarks: { left: 0.2, right: 0.8 } });
+
+    expect(part(autoFit(jeans, anchors), 0.2, 0.8).width).toBeCloseTo(
+      percent(anchors.hipWidth) * BODY_FIT.bottom,
+      10,
+    );
+    expect(autoFit(boots, anchors)).toEqual(autoFit({ ...boots, bodyMarks: null }, anchors));
+  });
+
+  it('keeps every placement centred on the doll for its fit to hold still', () => {
+    expect(autoFit(sweater, anchors)?.centre).toBe(50);
+    expect(autoFit(marked, anchors)?.centre).toBe(50);
   });
 });

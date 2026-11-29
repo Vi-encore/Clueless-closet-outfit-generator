@@ -34,6 +34,18 @@ export const TYPE_FIT: Partial<Record<ItemType, number>> = {
 };
 
 /**
+ * How much wider than its line an item's marked body is drawn: a body laid flat is a
+ * little wider than the shoulders, outerwear goes over a top, a waistband matches the
+ * hips. Shoes have no body to mark.
+ */
+export const BODY_FIT = {
+  top: 1.1,
+  one_piece: 1.1,
+  outerwear: 1.2,
+  bottom: 1,
+} as const;
+
+/**
  * What the doll can stand on, lightest first: the title bar's lilac, washed out, darkened
  * halfway, and nearly to night. Each outfit gets the one it shows against best.
  */
