@@ -2,8 +2,8 @@
 
 ## 1. The vocabulary in core
 
-- [ ] 1.1 Claude writes unit tests for `bodyProfileSchema` (each limit, the skin tone, the base, an absent field) in `packages/core/src/body/body.test.ts`; verify they fail
-- [ ] 1.2 Add `BODY_LIMITS`, `DOLL_BASES` and `bodyProfileSchema` to `packages/core/src/body/` and export them. Verify the group's tests and `pnpm test` pass
+- [x] 1.1 Claude writes unit tests for `bodyProfileSchema` (each limit, the skin tone, the base, an absent field) in `packages/core/src/body/body.test.ts`; verify they fail
+- [x] 1.2 Add `BODY_LIMITS`, `DOLL_BASES` and `bodyProfileSchema` to `packages/core/src/body/` and export them. Verify the group's tests and `pnpm test` pass
 
 ## 2. The table and the routes
 
