@@ -295,6 +295,17 @@ export interface ItemSheetProps {
   item: Item;
 }
 
+export interface FitEditorProps {
+  /** The item being fitted; its stored fit is where the draft starts. */
+  item: Item;
+}
+
+/** Where a pointer was when it last moved the item, in the page's pixels. */
+export interface DragPoint {
+  x: number;
+  y: number;
+}
+
 export interface SharingSwitchProps {
   item: Item;
 }

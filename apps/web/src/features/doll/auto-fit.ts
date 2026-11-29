@@ -1,4 +1,4 @@
-import type { Anchors, ItemKind, Placeable, Placement } from './doll.interfaces';
+import type { Anchors, Frame, ItemKind, Placeable, Placement } from './doll.interfaces';
 import { FIT, TYPE_FIT } from './doll.constants';
 
 /** Bottom to top: a bottom under a top, outerwear over both, shoes over everything. */
@@ -9,7 +9,7 @@ function centred(top: number, width: number, layer: number): Placement {
 }
 
 /** The line an item of a slot hangs from, and its width; null for an accessory. */
-function lineOf({ slot }: ItemKind, anchors: Anchors) {
+export function lineOf({ slot }: ItemKind, anchors: Anchors) {
   switch (slot) {
     case 'top':
     case 'one_piece':
@@ -51,9 +51,10 @@ export function autoFit(item: ItemKind, anchors: Anchors): Placement | null {
 /**
  * Where an item goes once its own fit is applied to auto-fit: moved across and down in
  * widths of its line, so a fit follows a wider or narrower base, sized about its centre,
- * and tilted. With no fit, exactly where auto-fit puts it.
+ * and tilted. Down is in the same widths as across, so in percent of the frame's height
+ * it is scaled by the frame's proportions. With no fit, exactly where auto-fit puts it.
  */
-export function placed(item: Placeable, anchors: Anchors): Placement | null {
+export function placed(item: Placeable, { width, height, anchors }: Frame): Placement | null {
   const auto = autoFit(item, anchors);
   const line = lineOf(item, anchors);
 
@@ -62,14 +63,14 @@ export function placed(item: Placeable, anchors: Anchors): Placement | null {
   }
 
   const { x, y, scale, rotation } = item.dollFit;
-  const width = auto.width * scale;
+  const sized = auto.width * scale;
   const centre = 50 + x * line.width * 100;
 
   return {
     ...auto,
-    width,
-    left: centre - width / 2,
-    top: auto.top + y * line.width * 100,
+    width: sized,
+    left: centre - sized / 2,
+    top: auto.top + y * line.width * 100 * (width / height),
     rotation,
   };
 }

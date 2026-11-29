@@ -8,7 +8,7 @@ import { MyDoll } from '../features/doll';
 import { Friends, FriendWardrobe } from '../features/friends';
 import { OutfitScreen, Outfits, SavedOutfits } from '../features/outfits';
 import { Stats } from '../features/stats';
-import { ItemCard, NewItem, Wardrobe } from '../features/wardrobe';
+import { ItemCard, ItemFit, NewItem, Wardrobe } from '../features/wardrobe';
 import { createQueryClient } from '../shared/api/query-client';
 import { NotFound } from '../shared/ui/not-found';
 import { RequireGuest, RequireSession, SessionProvider, SignIn, SignUp } from '../features/session';
@@ -41,6 +41,7 @@ export function App() {
                 <Route path="wardrobe" element={<Wardrobe />} />
                 <Route path="wardrobe/new" element={<NewItem />} />
                 <Route path="wardrobe/:id" element={<ItemCard />} />
+                <Route path="wardrobe/:id/fit" element={<ItemFit />} />
                 <Route path="outfits" element={<Outfits />} />
                 <Route path="outfits/saved" element={<SavedOutfits />} />
                 <Route path="outfits/:id" element={<OutfitScreen />} />

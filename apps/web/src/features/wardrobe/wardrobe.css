@@ -127,3 +127,26 @@
   background-image: linear-gradient(90deg, navy 16px, transparent 0 2px);
   background-size: 18px 100%;
 }
+
+/* Fitting an item: the doll takes the pointer, so a finger drags the item, not the page. */
+/* A button only to take focus and keys: it shows nothing of its own, hovered or pressed. */
+.fit-stage,
+.fit-stage:not(:disabled):hover,
+.fit-stage:not(:disabled):active {
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  touch-action: none;
+  cursor: grab;
+}
+
+.fit-stage:not(:disabled):active {
+  cursor: grabbing;
+}
+
+.fit-stage:focus-visible {
+  outline: 1px dotted black;
+  outline-offset: 2px;
+}

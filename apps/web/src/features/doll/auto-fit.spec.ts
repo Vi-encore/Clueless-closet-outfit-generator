@@ -79,11 +79,14 @@ describe("Requirement: The doll wears the outfit - an item's own fit", () => {
   const line = percent(anchors.shoulderWidth);
 
   it('places an item with no fit where auto-fit puts it', () => {
-    expect(placed(tee, anchors)).toEqual(auto);
+    expect(placed(tee, MANNEQUIN)).toEqual(auto);
   });
 
   it("Scenario: An item's own fit", () => {
-    const fitted = placed({ ...tee, dollFit: { x: 0.1, y: 0, scale: 1.2, rotation: 0 } }, anchors);
+    const fitted = placed(
+      { ...tee, dollFit: { x: 0.1, y: 0, scale: 1.2, rotation: 0 } },
+      MANNEQUIN,
+    );
 
     expect(fitted?.width).toBeCloseTo((auto?.width ?? 0) * 1.2, 10);
     expect((fitted?.left ?? 0) + (fitted?.width ?? 0) / 2).toBeCloseTo(50 + 0.1 * line, 10);
@@ -91,9 +94,15 @@ describe("Requirement: The doll wears the outfit - an item's own fit", () => {
   });
 
   it('moves an item down by widths of its line, and tilts it', () => {
-    const fitted = placed({ ...tee, dollFit: { x: 0, y: 0.25, scale: 1, rotation: -8 } }, anchors);
+    const fitted = placed(
+      { ...tee, dollFit: { x: 0, y: 0.25, scale: 1, rotation: -8 } },
+      MANNEQUIN,
+    );
 
-    expect(fitted?.top).toBeCloseTo((auto?.top ?? 0) + 0.25 * line, 10);
+    // Down is measured in the same widths as across, so in percent of the frame's height
+    // it is scaled by the frame's proportions.
+    const ratio = MANNEQUIN.width / MANNEQUIN.height;
+    expect(fitted?.top).toBeCloseTo((auto?.top ?? 0) + 0.25 * line * ratio, 10);
     expect(fitted?.rotation).toBe(-8);
   });
 
@@ -104,11 +113,11 @@ describe("Requirement: The doll wears the outfit - an item's own fit", () => {
     const centre = (placement: ReturnType<typeof placed>) =>
       (placement?.left ?? 0) + (placement?.width ?? 0) / 2;
 
-    expect(centre(placed({ ...jeans, dollFit: shift }, anchors))).toBeCloseTo(
+    expect(centre(placed({ ...jeans, dollFit: shift }, MANNEQUIN))).toBeCloseTo(
       50 + 0.5 * percent(anchors.hipWidth),
       10,
     );
-    expect(centre(placed({ ...boots, dollFit: shift }, anchors))).toBeCloseTo(
+    expect(centre(placed({ ...boots, dollFit: shift }, MANNEQUIN))).toBeCloseTo(
       50 + 0.5 * percent(anchors.feetWidth),
       10,
     );
@@ -118,7 +127,7 @@ describe("Requirement: The doll wears the outfit - an item's own fit", () => {
     const wide = { ...anchors, shoulderWidth: anchors.shoulderWidth * 1.5 };
     const fit = { x: 0.2, y: 0, scale: 1, rotation: 0 };
     const centre = (on: typeof anchors) => {
-      const placement = placed({ ...tee, dollFit: fit }, on);
+      const placement = placed({ ...tee, dollFit: fit }, { ...MANNEQUIN, anchors: on });
       return (placement?.left ?? 0) + (placement?.width ?? 0) / 2 - 50;
     };
 
@@ -128,7 +137,9 @@ describe("Requirement: The doll wears the outfit - an item's own fit", () => {
   it('still leaves an accessory off, fit or not', () => {
     const bag = anItem({ slot: 'accessory', type: 'bag' });
 
-    expect(placed({ ...bag, dollFit: { x: 0, y: 0, scale: 1, rotation: 0 } }, anchors)).toBeNull();
+    expect(
+      placed({ ...bag, dollFit: { x: 0, y: 0, scale: 1, rotation: 0 } }, MANNEQUIN),
+    ).toBeNull();
   });
 
   it('tilts the picture about its centre, and adds nothing when it is straight', () => {

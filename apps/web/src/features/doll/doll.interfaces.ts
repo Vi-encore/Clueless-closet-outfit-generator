@@ -42,6 +42,9 @@ export interface Placement {
   rotation: number;
 }
 
+/** What placing reads of a base: its frame's proportions and its lines. */
+export type Frame = Pick<Mannequin, 'width' | 'height' | 'anchors'>;
+
 /** What auto-fit reads of an item: where it is worn, and what it is. */
 export type ItemKind = Pick<Item, 'slot' | 'type'>;
 

@@ -28,7 +28,7 @@ See proposal.md for why.
 |---|---|---|
 | `x` | shift right, in widths of the slot's line | −1 … 1 |
 | `y` | shift down, in widths of the slot's line | −1 … 1 |
-| `scale` | × the auto-fit width | 0.4 … 2.5 |
+| `scale` | × the auto-fit width; up to 4, for a photo whose sleeves are spread wide and leave the body a small part of the picture | 0.4 … 4 |
 | `rotation` | tilt in degrees, clockwise | −45 … 45 |
 
 The slot's line is the shoulders for a top, a one-piece and outerwear, the hips for a bottom, and the feet for shoes. Accessories are not worn.

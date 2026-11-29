@@ -17,8 +17,8 @@
 
 ## 4. The fitting screen
 
-- [ ] 4.1 Claude writes "An item can be fitted on the doll" in `features/wardrobe/item-fit.spec.tsx`; verify it fails
-- [ ] 4.2 Add `ItemFit`, its route, the card's link and the words. Verify the group's tests and `pnpm test` pass, and the author fits a few items, dragging on a phone
+- [x] 4.1 Claude writes "An item can be fitted on the doll" in `features/wardrobe/item-fit.spec.tsx`; verify it fails
+- [x] 4.2 Add `ItemFit`, its route, the card's link and the words. Verify the group's tests and `pnpm test` pass, and the author fits a few items, dragging on a phone
 
 ## 5. Docs
 

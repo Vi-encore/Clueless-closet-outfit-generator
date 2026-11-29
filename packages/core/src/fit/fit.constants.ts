@@ -8,7 +8,7 @@ import { z } from 'zod';
 export const DOLL_FIT_LIMITS = {
   x: [-1, 1],
   y: [-1, 1],
-  scale: [0.4, 2.5],
+  scale: [0.4, 4],
   rotation: [-45, 45],
 } as const;
 

@@ -3,7 +3,7 @@ import type { Item } from '../wardrobe';
 import { placed } from './auto-fit';
 import { BODY_LIMITS, type MeasurementKey } from '@closet/core';
 import { BACKDROPS, MANNEQUIN_HIDDEN, TYPICAL, type Backdrop } from './doll.constants';
-import type { Anchors, Fitted, Placement } from './doll.interfaces';
+import type { Fitted, Frame, Placement } from './doll.interfaces';
 import { MANNEQUIN } from './mannequin';
 
 export const nameOf = (item: Item) => item.name ?? uk.types[item.type];
@@ -11,11 +11,11 @@ export const nameOf = (item: Item) => item.name ?? uk.types[item.type];
 /**
  * The items that go on the doll, each with its cut-out and its place. An item without a
  * cut-out would be its whole photograph, background and all, so it is left off. Places are
- * by the standard mannequin's lines unless another base's are given.
+ * on the standard mannequin unless another base is given.
  */
-export function fittedOf(items: readonly Item[], anchors: Anchors = MANNEQUIN.anchors): Fitted[] {
+export function fittedOf(items: readonly Item[], frame: Frame = MANNEQUIN): Fitted[] {
   return items.flatMap((item) => {
-    const placement = placed(item, anchors);
+    const placement = placed(item, frame);
     return item.cutoutUrl !== null && placement !== null
       ? [{ item, src: item.cutoutUrl, placement }]
       : [];

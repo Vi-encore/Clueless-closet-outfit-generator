@@ -1,8 +1,11 @@
 import {
   COLOR_SWATCHES,
+  DOLL_FIT_LIMITS,
   LEAST_COLOR_SHARE,
   SLOTS,
   type ColorFamily,
+  type DollFit,
+  type DollFitField,
   type ItemColor,
   type Slot,
 } from '@closet/core';
@@ -88,4 +91,15 @@ export function withAdded(colors: readonly ItemColor[], family: ColorFamily): It
 
 export function withoutColor(colors: readonly ItemColor[], index: number): ItemColor[] {
   return colors.filter((_, at) => at !== index);
+}
+
+/** A fit's field kept within its limits, and to thousandths so steps add up exactly. */
+export function withinFit(field: DollFitField, value: number): number {
+  const [low, high] = DOLL_FIT_LIMITS[field];
+  return Math.min(high, Math.max(low, Math.round(value * 1000) / 1000));
+}
+
+/** A fit moved across and down by widths of the item's line, never past its limits. */
+export function nudged(fit: DollFit, across: number, down: number): DollFit {
+  return { ...fit, x: withinFit('x', fit.x + across), y: withinFit('y', fit.y + down) };
 }
