@@ -190,12 +190,12 @@ describe('Requirement: A body profile can hold a base photo', () => {
 
     const saved = await saveBody(cher, {
       dollBase: 'photo',
-      photo: { key, width: 600, height: 1400, anchors },
+      photo: { key, width: 600, height: 1400, anchors, rotation: 3 },
     });
 
     expect(saved.status).toBe(200);
     const { photo } = (await readBody(cher)).body as BodyBody;
-    expect(photo).toMatchObject({ key, width: 600, height: 1400, anchors });
+    expect(photo).toMatchObject({ key, width: 600, height: 1400, anchors, rotation: 3 });
     expect(await (await fetch(photo?.url ?? '')).text()).toBe('cher, standing');
   });
 
@@ -222,6 +222,18 @@ describe('Requirement: A body profile can hold a base photo', () => {
     });
 
     expect(saved.status).toBe(400);
+  });
+
+  it('keeps a photo straight unless it was turned, and refuses one turned too far', async () => {
+    const key = await uploadedBasePhoto(cher);
+
+    await saveBody(cher, { photo: { key, width: 600, height: 1400, anchors } });
+    expect(((await readBody(cher)).body as BodyBody).photo?.rotation).toBe(0);
+
+    const tooFar = await saveBody(cher, {
+      photo: { key, width: 600, height: 1400, anchors, rotation: 40 },
+    });
+    expect(tooFar.status).toBe(400);
   });
 
   it('Scenario: The photo base needs a photo', async () => {

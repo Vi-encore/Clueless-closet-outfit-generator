@@ -35,10 +35,11 @@
   margin: 0;
 }
 
-/* A tile holds its shape whether or not a photograph has arrived, or exists at all. */
+/* A tile holds its shape whether or not a photograph has arrived, or exists at all. White
+   under the faint plaid, so a cut-out stands on the same cloth as the doll. */
 .item-photo {
   aspect-ratio: 3 / 4;
-  background: #fff;
+  background-color: #fff;
   box-shadow:
     inset 1px 1px grey,
     inset -1px -1px #fff;

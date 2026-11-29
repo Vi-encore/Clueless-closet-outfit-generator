@@ -404,6 +404,38 @@ describe('Requirement: Every doll stands on the chosen base', () => {
       expect(figure.querySelector('path')?.style.fill).toBe('rgb(201, 148, 102)'),
     );
   });
+
+  it('Scenario: The outfit on the photo', async () => {
+    const photo = {
+      key: 'body/me/base.webp',
+      url: 'https://storage.test/base.webp',
+      width: 600,
+      height: 1400,
+      rotation: 4,
+      anchors: {
+        shoulderY: 0.25,
+        shoulderWidth: 0.4,
+        waistY: 0.45,
+        hipWidth: 0.38,
+        ankleY: 0.9,
+        feetWidth: 0.3,
+      },
+    };
+    const figure = await anOutfitOn(
+      aBodyProfile({ dollBase: 'photo', photo, skinTone: '#c99466' }),
+    );
+
+    await waitFor(() =>
+      expect(figure.querySelector('image')?.getAttribute('href')).toBe(photo.url),
+    );
+    expect(figure.querySelector('image')?.getAttribute('transform')).toBe('rotate(4 300 700)');
+    // The photo is the figure: no drawn mannequin, and no skin tone over it.
+    expect(figure.querySelector('path')).toBeNull();
+    expect(within(figure).getByRole('img', { name: 'Blouse' }).style.top).toBe('25%');
+    expect((figure.querySelector('.doll-frame') as HTMLElement).style.aspectRatio).toBe(
+      '600 / 1400',
+    );
+  });
 });
 
 describe('A picture wider than the doll', () => {
@@ -553,6 +585,7 @@ describe(`Requirement: A base photo is taken on "${uk.doll.title}"`, () => {
       width: 600,
       height: 1400,
       anchors: STANDING,
+      rotation: 0,
     };
     const { sent, asked } = readyForAPhoto(aBodyProfile({ dollBase: 'photo', photo: saved }));
     renderApp('/doll');
@@ -566,6 +599,106 @@ describe(`Requirement: A base photo is taken on "${uk.doll.title}"`, () => {
     const body = sent[0] as BodyProfile;
     expect(body.photo?.key).toBe(saved.key);
     expect(body.photo?.anchors.shoulderWidth).toBeGreaterThan(STANDING.shoulderWidth);
+  });
+
+  it('Scenario: Straightened', async () => {
+    const person = userEvent.setup();
+    const { sent, stored } = readyForAPhoto(aBodyProfile());
+    renderApp('/doll');
+
+    await person.click(await screen.findByRole('radio', { name: uk.doll.bases.photo }));
+    await person.upload(screen.getByLabelText(uk.doll.gallery), aPhoto());
+    fireEvent.change(await screen.findByRole('slider', { name: uk.doll.turn }), {
+      target: { value: '3' },
+    });
+    expect(screen.getByRole('img', { name: uk.doll.photoAlt }).style.transform).toBe(
+      'rotate(3deg)',
+    );
+    await person.click(screen.getByRole('button', { name: uk.doll.save }));
+
+    await waitFor(() => expect(sent).toHaveLength(1));
+    // The picture goes as it was taken; the turn goes with it, and every doll applies it.
+    expect(stored).toEqual(['me, standing']);
+    expect((sent[0] as BodyProfile).photo?.rotation).toBe(3);
+  });
+
+  it('turns a saved photo too, without sending it again', async () => {
+    const person = userEvent.setup();
+    const { sent, asked } = readyForAPhoto(
+      aBodyProfile({
+        dollBase: 'photo',
+        photo: {
+          key: 'body/me/saved.webp',
+          url: 'https://storage.test/saved.webp',
+          width: 600,
+          height: 1400,
+          anchors: STANDING,
+          rotation: 0,
+        },
+      }),
+    );
+    renderApp('/doll');
+
+    fireEvent.change(await screen.findByRole('slider', { name: uk.doll.turn }), {
+      target: { value: '-2' },
+    });
+    await person.click(screen.getByRole('button', { name: uk.doll.save }));
+
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(asked).toEqual([]);
+    expect((sent[0] as BodyProfile).photo?.rotation).toBe(-2);
+  });
+
+  it('moves the hips apart from the waist, and the waist without the hips', async () => {
+    const person = userEvent.setup();
+    const { sent } = readyForAPhoto(aBodyProfile());
+    renderApp('/doll');
+
+    await person.click(await screen.findByRole('radio', { name: uk.doll.bases.photo }));
+    await person.upload(screen.getByLabelText(uk.doll.gallery), aPhoto());
+    (await screen.findByRole('button', { name: uk.doll.markers.hips })).focus();
+    await person.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
+    screen.getByRole('button', { name: uk.doll.markers.waist }).focus();
+    await person.keyboard('{ArrowUp}');
+    await person.click(screen.getByRole('button', { name: uk.doll.save }));
+
+    await waitFor(() => expect(sent).toHaveLength(1));
+    const anchors = (sent[0] as BodyProfile).photo?.anchors;
+    expect(anchors?.waistY).toBeLessThan(STANDING.waistY);
+    // The hips started a little below the waist and went down on their own.
+    expect(anchors?.hipY ?? 0).toBeGreaterThan(STANDING.waistY + 0.06);
+  });
+
+  it('says what the line in hand is for, and names every line', async () => {
+    const person = userEvent.setup();
+    readyForAPhoto(aBodyProfile());
+    renderApp('/doll');
+
+    await person.click(await screen.findByRole('radio', { name: uk.doll.bases.photo }));
+    await person.upload(screen.getByLabelText(uk.doll.gallery), aPhoto());
+    await person.click(await screen.findByRole('button', { name: uk.doll.markers.waist }));
+
+    expect(await screen.findByText(uk.doll.markerHints.waist)).toBeInTheDocument();
+    for (const name of Object.values(uk.doll.markers)) {
+      expect(screen.getByText(name)).toBeInTheDocument();
+    }
+  });
+
+  it('marks the line being moved', async () => {
+    const person = userEvent.setup();
+    readyForAPhoto(aBodyProfile());
+    renderApp('/doll');
+
+    await person.click(await screen.findByRole('radio', { name: uk.doll.bases.photo }));
+    await person.upload(screen.getByLabelText(uk.doll.gallery), aPhoto());
+    const waist = await screen.findByRole('button', { name: uk.doll.markers.waist });
+    await person.click(waist);
+
+    await waitFor(() => expect(waist).toHaveAttribute('data-active', 'true'));
+    expect(screen.getByRole('button', { name: uk.doll.markers.hips })).toHaveAttribute(
+      'data-active',
+      'false',
+    );
   });
 
   it('Scenario: The flag off', async () => {

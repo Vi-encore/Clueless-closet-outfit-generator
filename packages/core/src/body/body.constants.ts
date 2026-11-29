@@ -44,12 +44,18 @@ export const anchorsSchema = z
     shoulderWidth: share,
     waistY: share,
     hipWidth: share,
+    /** Where the hips are widest, when known: a photo's, set apart from the waist. */
+    hipY: share.optional(),
     ankleY: share,
     feetWidth: share,
   })
   .refine(({ shoulderY, waistY }) => shoulderY < waistY, {
     error: 'The waist must be below the shoulders',
     path: ['waistY'],
+  })
+  .refine(({ waistY, hipY, ankleY }) => hipY === undefined || (waistY < hipY && hipY < ankleY), {
+    error: 'The hips must be between the waist and the ankles',
+    path: ['hipY'],
   })
   .refine(({ waistY, ankleY }) => waistY < ankleY, {
     error: 'The ankles must be below the waist',
@@ -58,12 +64,20 @@ export const anchorsSchema = z
 
 export type AnchorsInput = z.infer<typeof anchorsSchema>;
 
-/** A person's full-length photo as a doll base: where it is stored, its size, its lines. */
+/** How far a base photo may be turned to stand straight, either way, in degrees. */
+export const PHOTO_TURN = 15;
+
+/**
+ * A person's full-length photo as a doll base: where it is stored, its size, its lines, and
+ * how far it is turned to stand straight. The picture is kept as taken; every doll turns it
+ * as it draws it, so a saved photo can be straightened without being read back.
+ */
 export const photoBaseSchema = z.object({
   key: z.string().min(1),
   width: z.int().positive(),
   height: z.int().positive(),
   anchors: anchorsSchema,
+  rotation: z.number().min(-PHOTO_TURN).max(PHOTO_TURN).default(0),
 });
 
 export type PhotoBaseInput = z.infer<typeof photoBaseSchema>;

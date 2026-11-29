@@ -10,11 +10,11 @@ export function ItemTile({ item }: ItemTileProps) {
   return (
     <figure className="flex flex-col gap-1">
       {image === null ? (
-        <div className="item-photo" />
+        <div className="item-photo faint-plaid" />
       ) : (
         // `lazy`, because a page of these is a page of full photographs, and on a phone
         // most of it is below the fold.
-        <img className="item-photo" src={image} alt={name} loading="lazy" />
+        <img className="item-photo faint-plaid" src={image} alt={name} loading="lazy" />
       )}
       <figcaption>{name}</figcaption>
     </figure>

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   BODY_LIMITS,
   DOLL_BASES,
+  PHOTO_TURN,
   anchorsSchema,
   bodyProfileSchema,
   photoBaseSchema,
@@ -85,11 +86,36 @@ describe('anchorsSchema', () => {
   });
 });
 
+describe('the height of the hips', () => {
+  it('may be left out, and is kept between the waist and the ankles when given', () => {
+    expect(anchorsSchema.safeParse(standing).success).toBe(true);
+    expect(anchorsSchema.safeParse({ ...standing, hipY: 0.5 }).success).toBe(true);
+
+    const aboveTheWaist = anchorsSchema.safeParse({ ...standing, hipY: 0.3 });
+    expect(aboveTheWaist.success).toBe(false);
+    expect(aboveTheWaist.error?.issues[0]?.path).toEqual(['hipY']);
+
+    expect(anchorsSchema.safeParse({ ...standing, hipY: 0.95 }).success).toBe(false);
+  });
+});
+
 describe('photoBaseSchema', () => {
   it('takes a key, a size in whole pixels, and anchors', () => {
-    expect(photoBaseSchema.parse(photo)).toEqual(photo);
+    expect(photoBaseSchema.parse(photo)).toEqual({ ...photo, rotation: 0 });
     expect(photoBaseSchema.safeParse({ ...photo, width: 0 }).success).toBe(false);
     expect(photoBaseSchema.safeParse({ ...photo, height: 10.5 }).success).toBe(false);
+  });
+});
+
+describe('a base photo turned to stand straight', () => {
+  it('is straight unless said otherwise', () => {
+    expect(photoBaseSchema.parse(photo).rotation).toBe(0);
+  });
+
+  it('turns a little either way, and no further', () => {
+    expect(photoBaseSchema.safeParse({ ...photo, rotation: -PHOTO_TURN }).success).toBe(true);
+    expect(photoBaseSchema.safeParse({ ...photo, rotation: 2.5 }).success).toBe(true);
+    expect(photoBaseSchema.safeParse({ ...photo, rotation: PHOTO_TURN + 1 }).success).toBe(false);
   });
 });
 

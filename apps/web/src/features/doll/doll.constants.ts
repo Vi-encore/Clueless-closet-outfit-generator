@@ -170,12 +170,15 @@ export const POSE_MODEL =
 export const MARKERS: readonly Marker[] = [
   { name: 'shoulders', y: 'shoulderY', width: 'shoulderWidth' },
   { name: 'waist', y: 'waistY' },
-  { name: 'hips', width: 'hipWidth', below: 'waistY' },
+  { name: 'hips', y: 'hipY', width: 'hipWidth' },
   { name: 'ankles', y: 'ankleY' },
   { name: 'feet', width: 'feetWidth', below: 'ankleY' },
 ];
 
-/** How far below its anchor a width-only marker is drawn, as a share of the photo. */
+/**
+ * How far below its anchor a line is drawn that has no height of its own yet: the feet
+ * under the ankles, and the hips under the waist until they are set apart.
+ */
 export const MARKER_BELOW = 0.06;
 
 /** How far an arrow key moves a marker, as a share of the photo. */

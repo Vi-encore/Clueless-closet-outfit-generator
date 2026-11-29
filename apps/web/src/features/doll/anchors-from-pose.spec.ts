@@ -41,6 +41,13 @@ describe("Requirement: The body's lines are found on a photo", () => {
     expect(midline).toBeCloseTo(0.5, 10);
   });
 
+  it('puts the hips where their joints are, below the waist', () => {
+    const { anchors } = anchorsFromPose(standing);
+
+    expect(anchors.hipY).toBeCloseTo(0.5, 10);
+    expect(anchors.hipY ?? 0).toBeGreaterThan(anchors.waistY);
+  });
+
   it('puts the waist between the shoulders and the hips', () => {
     const { anchors } = anchorsFromPose(standing);
 

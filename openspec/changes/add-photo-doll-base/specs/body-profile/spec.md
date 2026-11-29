@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: A body profile can hold a base photo
-The API SHALL give the signed-in person an upload URL for a base photo under their own key, SHALL keep a photo with its size and anchors when `PUT /body` sends one, answering it on `GET /body` with a short-lived link, SHALL delete the old file when the photo is replaced or cleared, and SHALL refuse the `photo` base without a photo.
+The API SHALL give the signed-in person an upload URL for a base photo under their own key, SHALL keep a photo with its size, anchors and turn when `PUT /body` sends one, answering it on `GET /body` with a short-lived link, SHALL delete the old file when the photo is replaced or cleared, and SHALL refuse the `photo` base without a photo.
 
 #### Scenario: A photo is kept
 - **GIVEN** a photo uploaded to a key the API gave this person

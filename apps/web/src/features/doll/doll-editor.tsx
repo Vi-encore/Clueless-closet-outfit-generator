@@ -55,6 +55,7 @@ export function DollEditor({ profile }: DollEditorProps) {
         width: photo.width,
         height: photo.height,
         anchors: photo.anchors,
+        rotation: 0,
       },
     });
   };
@@ -106,6 +107,11 @@ export function DollEditor({ profile }: DollEditorProps) {
             ) : (
               <MarkerEditor
                 photo={draft.photo}
+                onRotate={(rotation) => {
+                  if (draft.photo !== null) {
+                    change({ photo: { ...draft.photo, rotation } });
+                  }
+                }}
                 onChange={(anchors) => {
                   if (draft.photo !== null) {
                     change({ photo: { ...draft.photo, anchors } });

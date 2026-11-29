@@ -89,6 +89,11 @@ The web's `Anchors` interface becomes `z.infer<typeof anchorsSchema>` from core,
   - **Dragging** a handle moves the line's height (shoulders, waist, ankles) and its half-width (shoulders, hips, feet).
   - **Arrow keys** move it by 0.005 of the photo, ↑↓ for height and ←→ for width.
   - The lines are kept in order.
+- **Each marker is a whole line**, a `<button>` you grab anywhere along it. Dragging up and down sets its height, and dragging away from the middle widens it, from either end. The line being dragged, else the focused one, is drawn thicker and pink.
+- **"Нахил фото"**, −15…15° (`PHOTO_TURN`), turns any photo, new or saved. The picture is kept as taken, and its turn is saved with it (`photoRotation`, migration `add_body_photo_rotation`). The marker editor turns the `<img>`, and every doll turns the SVG `<image>` about its middle. Nothing is read back from storage, which would need CORS on the bucket.
+- **The hips have a height of their own** on a photo (`hipY`, optional in `anchorsSchema`, kept between the waist and the ankles), found from the hip joints and moved apart from the waist, since waists sit high or low. Items do not read it: a bottom still starts at the waist, and the hips give only its width.
+- **Each line is named** at its left end, and the hint under the photo says what the line in hand is for.
+- **The stage.** The photo stands on the faint plaid with room on each side, so the lines' ends and dots stay in sight.
 - **"Зберегти":**
   1. uploads the centred cut-out (WebP) to `POST /body/photo-url`;
   2. then `PUT /body` with the whole profile and `photo: { key, width, height, anchors }`.

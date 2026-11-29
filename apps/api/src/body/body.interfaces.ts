@@ -24,4 +24,6 @@ export interface BodyPhotoView {
   width: number;
   height: number;
   anchors: AnchorsInput;
+  /** Degrees clockwise it is drawn turned. */
+  rotation: number;
 }

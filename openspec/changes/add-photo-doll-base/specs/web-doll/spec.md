@@ -16,7 +16,7 @@ The client SHALL turn the landmarks of a pose into the doll's anchors, the shoul
 - **THEN** they are typical proportions, in order
 
 ### Requirement: A base photo is taken on "Моя лялька"
-The client SHALL offer, when the `photoDollBase` flag is on, a photo base on "Моя лялька": a full-length photo chosen or taken under tips on how to take it, its background cut out, the body's lines found and drawn on it as markers that can be dragged or moved with the arrow keys, and saved with the profile.
+The client SHALL offer, when the `photoDollBase` flag is on, a photo base on "Моя лялька": a full-length photo chosen or taken under tips on how to take it, its background cut out, the body's lines found and drawn on it as markers to drag or move with the arrow keys, the photo turned to stand straight, all saved with the profile.
 
 #### Scenario: Taken and saved
 - **GIVEN** "Моя лялька" with the flag on
@@ -28,6 +28,12 @@ The client SHALL offer, when the `photoDollBase` flag is on, a photo base on "М
 - **GIVEN** a photo with its markers
 - **WHEN** the person moves the waist marker down with the arrow key
 - **THEN** the saved waist is lower
+
+#### Scenario: Straightened
+- **GIVEN** a base photo
+- **WHEN** the person turns it 3 degrees and saves
+- **THEN** the API is sent the photo with a turn of 3 degrees
+- **AND** every doll draws it turned so
 
 #### Scenario: The flag off
 - **GIVEN** the `photoDollBase` flag off

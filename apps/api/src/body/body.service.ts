@@ -72,6 +72,7 @@ export class BodyService {
       photoWidth: photo?.width ?? null,
       photoHeight: photo?.height ?? null,
       photoAnchors: photo?.anchors ?? Prisma.DbNull,
+      photoRotation: photo?.rotation ?? 0,
     };
 
     await this.prisma.bodyProfile.upsert({
@@ -107,6 +108,7 @@ export class BodyService {
       width: row.photoWidth,
       height: row.photoHeight,
       anchors: anchors.data,
+      rotation: row.photoRotation,
     };
   }
 }

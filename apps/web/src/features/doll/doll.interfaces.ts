@@ -10,6 +10,8 @@ export interface Anchors {
   shoulderWidth: number;
   waistY: number;
   hipWidth: number;
+  /** Where the hips are widest, when known; only a photo base sets it, apart from the waist. */
+  hipY?: number;
   ankleY: number;
   feetWidth: number;
 }
@@ -23,6 +25,10 @@ export interface Mannequin {
   body: string;
   head: HeadCircle;
   anchors: Anchors;
+  /** A picture drawn as the figure instead of the head and outline: the person's photo. */
+  image?: string;
+  /** Degrees clockwise that picture is drawn turned, about its middle. */
+  imageRotation?: number;
 }
 
 export interface HeadCircle {
@@ -114,6 +120,8 @@ export interface BodyPhoto {
   width: number;
   height: number;
   anchors: AnchorsInput;
+  /** Degrees clockwise it is drawn turned, to stand straight. */
+  rotation: number;
 }
 
 export interface MeasurementRowProps {
@@ -163,13 +171,14 @@ export interface PhotoBaseStepProps {
 export interface MarkerEditorProps {
   photo: BodyPhoto;
   onChange: (anchors: Anchors) => void;
+  onRotate: (degrees: number) => void;
 }
 
 /** One marker on a base photo: the line it moves, its height and its width, either or both. */
 export interface Marker {
   name: MarkerName;
   /** The anchor its height is; none for a line drawn only to show where its width is. */
-  y?: 'shoulderY' | 'waistY' | 'ankleY';
+  y?: 'shoulderY' | 'waistY' | 'hipY' | 'ankleY';
   width?: 'shoulderWidth' | 'hipWidth' | 'feetWidth';
   /** Where a line with no height of its own is drawn: this far below that anchor. */
   below?: 'waistY' | 'ankleY';

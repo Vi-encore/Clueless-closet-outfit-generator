@@ -60,6 +60,20 @@ select {
   padding-right: 36px;
 }
 
+/* Cher's plaid again, at half the size and nearly clear, over whatever colour is under it:
+   behind a doll and behind a cut-out item, something to look at in a screenshot, too faint
+   to argue with the clothes. Dark threads by default; a darker backdrop sets light ones. */
+.faint-plaid {
+  --faint-plaid-band: rgb(59 42 77 / 3.5%);
+  --faint-plaid-thread: rgb(59 42 77 / 6%);
+
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 30px, var(--faint-plaid-band) 30px 39px),
+    repeating-linear-gradient(0deg, transparent 0 30px, var(--faint-plaid-band) 30px 39px),
+    repeating-linear-gradient(90deg, transparent 0 12px, var(--faint-plaid-thread) 12px 13px),
+    repeating-linear-gradient(0deg, transparent 0 12px, var(--faint-plaid-thread) 12px 13px);
+}
+
 /* Cher's plaid: yellow, wide dark bands, thin light threads, in both directions. */
 .desktop {
   background-color: var(--closet-plaid-base);

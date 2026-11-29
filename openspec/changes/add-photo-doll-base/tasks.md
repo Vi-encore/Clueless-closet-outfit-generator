@@ -21,8 +21,8 @@
 
 ## 5. Every doll on the photo
 
-- [ ] 5.1 Claude writes "The outfit on the photo" in `doll.spec.tsx`; verify it fails
-- [ ] 5.2 Add `image` to `Mannequin`, the photo base in `useBase`, and the photo drawn in `DollFigure`. Verify the group's tests and `pnpm test` pass. Then, with the author's OK, download a freely licensed full-length photo, try it in the browser, and tune the factors; the author tries her own
+- [x] 5.1 Claude writes "The outfit on the photo" in `doll.spec.tsx`; verify it fails
+- [x] 5.2 Add `image` to `Mannequin`, the photo base in `useBase`, and the photo drawn in `DollFigure`. Verify the group's tests and `pnpm test` pass. Then, with the author's OK, download a freely licensed full-length photo, try it in the browser, and tune the factors; the author tries her own
 
 ## 6. Docs
 

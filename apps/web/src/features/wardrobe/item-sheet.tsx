@@ -17,7 +17,11 @@ export function ItemSheet({ item }: ItemSheetProps) {
     <Window title={name} parent="/wardrobe" wide>
       <div className="sheet flex flex-col items-center gap-4 sm:flex-row sm:items-start">
         {image !== null && (
-          <img className="item-photo max-h-[50dvh] w-auto sm:max-w-1/2" src={image} alt={name} />
+          <img
+            className="item-photo faint-plaid max-h-[50dvh] w-auto sm:max-w-1/2"
+            src={image}
+            alt={name}
+          />
         )}
         <div className="flex flex-col gap-4 self-stretch sm:flex-1">
           <dl className="details">

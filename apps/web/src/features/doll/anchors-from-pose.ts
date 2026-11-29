@@ -39,6 +39,7 @@ export function anchorsFromPose(landmarks: readonly PoseLandmark[] | null): Phot
     shoulderWidth: width(spread(xs(shoulders)) * POSE_FIT.shoulderSpread),
     waistY: shoulderY + (hipY - shoulderY) * POSE_FIT.waistBetween,
     hipWidth: width(spread(xs(hips)) * POSE_FIT.hipSpread),
+    hipY,
     ankleY: mean(ys(ankles)),
     feetWidth: width(spread(xs(feet)) * POSE_FIT.feetSpread),
   };
