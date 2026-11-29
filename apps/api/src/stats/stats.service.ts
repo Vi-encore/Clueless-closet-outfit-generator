@@ -4,10 +4,11 @@ import { Prisma } from '../generated/prisma/client.js';
 import type { Page } from '../pagination.interfaces.js';
 import { ItemsService } from '../items/items.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { CLOCK, DAY_MS, MOST_WORN, slotColumnSchema } from './stats.constants.js';
+import { CLOCK } from '../clock/clock.constants.js';
+import type { Clock } from '../clock/clock.interfaces.js';
+import { DAY_MS, MOST_WORN, slotColumnSchema } from './stats.constants.js';
 import type { UnwornQuery } from './requests/unworn.query.js';
 import type {
-  Clock,
   CostPerWear,
   PricedItem,
   SlotCount,

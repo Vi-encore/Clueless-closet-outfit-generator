@@ -3,7 +3,7 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/prisma/prisma.service.js';
-import { CLOCK } from '../src/stats/stats.constants.js';
+import { stoppedClock } from './clock.js';
 import { createDatabaseApp } from './create-app.js';
 import type { Account, StatsBody, UnwornPage } from './test.interfaces.js';
 
@@ -13,12 +13,10 @@ let prisma: PrismaService;
 const PASSWORD = 'as if! whatever';
 
 /** The statistics' "now": 23 November 2026, mid-morning, wherever the test runs. */
-const NOW = new Date('2026-11-23T10:00:00Z');
+const clock = stoppedClock(new Date('2026-11-23T10:00:00Z'));
 
 beforeAll(async () => {
-  app = await createDatabaseApp(undefined, (builder) =>
-    builder.overrideProvider(CLOCK).useValue(() => NOW),
-  );
+  app = await createDatabaseApp(undefined, clock.prepare);
   prisma = app.get(PrismaService);
 });
 

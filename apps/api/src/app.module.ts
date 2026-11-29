@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { APP_PIPE } from '@nestjs/core';
 import { AuthModule } from './auth/auth.module.js';
 import { ChatModule } from './chat/chat.module.js';
+import { ClockModule } from './clock/clock.module.js';
 import { DiaryModule } from './diary/diary.module.js';
 import { envSchema } from './config/env.js';
 import { FlagsModule } from './flags/flags.module.js';
@@ -22,6 +23,7 @@ import { validationException } from './validation/validation-exception.js';
     ConfigModule.forRoot({ isGlobal: true, validationSchema: envSchema }),
     PrismaModule,
     StorageModule,
+    ClockModule,
     // Before `AuthModule` on purpose: both register an `APP_GUARD`, Nest runs them
     // in the order their modules were imported, and a flood has to be refused
     // before an argon2 verification is spent on it.

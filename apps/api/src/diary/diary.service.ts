@@ -5,8 +5,10 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { keyFor, ownerOf } from '../storage/keys.js';
 import type { UploadTarget } from '../storage/storage.interfaces.js';
 import { StorageService } from '../storage/storage.service.js';
-import { CLOCK, DIARY_ORDER, MEMORY_KINDS, WITH_OUTFIT } from './diary.constants.js';
-import type { Clock, DiaryEntry, Memory, StoredEntry } from './diary.interfaces.js';
+import { CLOCK } from '../clock/clock.constants.js';
+import type { Clock } from '../clock/clock.interfaces.js';
+import { DIARY_ORDER, MEMORY_KINDS, WITH_OUTFIT } from './diary.constants.js';
+import type { DiaryEntry, Memory, StoredEntry } from './diary.interfaces.js';
 import { memoryDates, monthRange } from './diary.utils.js';
 import type { UpdateEntryRequest } from './requests/update-entry.request.js';
 

@@ -1,8 +1,9 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { aDiaryEntry, anOutfit, signedIn } from '../../../test/api-fixtures';
+import { stopTimeAt } from '../../../test/clock';
 import { renderApp } from '../../../test/render-app';
 import { API, server } from '../../../test/server';
 import { uk } from '../../shared/i18n/uk';
@@ -42,15 +43,6 @@ function theDiaryHas(...entries: DiaryEntry[]): string[] {
   return asked;
 }
 
-function today(date: Date) {
-  vi.useFakeTimers({ toFake: ['Date'] });
-  vi.setSystemTime(date);
-}
-
-afterEach(() => {
-  vi.useRealTimers();
-});
-
 const diaryScreen = () => screen.findByRole('region', { name: uk.diary.title });
 const dayLink = (date: string, count = 1) =>
   screen.findByRole('link', { name: uk.diary.dayLink(date, count) });
@@ -67,7 +59,7 @@ async function calendar() {
 
 describe('Requirement: The diary is reached from the desktop', () => {
   it('Scenario: The shortcut', async () => {
-    today(new Date(2026, 10, 22, 12));
+    stopTimeAt(new Date(2026, 10, 22, 12));
     const person = userEvent.setup();
     const asked = theDiaryHas();
     renderApp('/');
@@ -148,7 +140,7 @@ describe('Requirement: A month is a calendar of what was worn', () => {
   });
 
   it('marks today', async () => {
-    today(new Date(2026, 2, 17, 12));
+    stopTimeAt(new Date(2026, 2, 17, 12));
     theDiaryHas();
     renderApp('/diary');
 
@@ -188,7 +180,7 @@ describe('Requirement: Months are turned', () => {
   });
 
   it('Scenario: A month that cannot be read', async () => {
-    today(new Date(2026, 10, 22, 12));
+    stopTimeAt(new Date(2026, 10, 22, 12));
     const asked = theDiaryHas();
     renderApp('/diary?month=March');
 

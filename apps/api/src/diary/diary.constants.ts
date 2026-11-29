@@ -1,12 +1,6 @@
 import { z } from 'zod';
 import { WITH_ITEMS } from '../outfits/outfits.constants.js';
 
-/**
- * What the diary asks for the time. "Today" decides which days are memories, and a test
- * cannot wait a year for one, so the clock is a provider it can replace.
- */
-export const CLOCK = Symbol('CLOCK');
-
 /** Checked for shape before Prisma, which would fail on a non-uuid with a 500. */
 export const diaryEntryIdSchema = z.uuid();
 

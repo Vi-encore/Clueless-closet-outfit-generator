@@ -48,9 +48,6 @@ export interface StatsView {
   unwornWithPrice: PricedItem[];
 }
 
-/** What `CLOCK` provides: the moment it is now. */
-export type Clock = () => Date;
-
 /** An item not worn for a while, and when it last was, or null for never. */
 export interface UnwornItem {
   item: ItemView;

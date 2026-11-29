@@ -2,9 +2,9 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CLOCK } from '../src/diary/diary.constants.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { StorageService } from '../src/storage/storage.service.js';
+import { stoppedClock } from './clock.js';
 import { createDatabaseApp } from './create-app.js';
 import type {
   Account,
@@ -20,15 +20,10 @@ let prisma: PrismaService;
 const PASSWORD = 'as if! whatever';
 
 /** Noon in Kyiv, so the calendar day is the same in every time zone a test machine has. */
-const NOON_22_NOVEMBER_2026 = new Date('2026-11-22T10:00:00Z');
-
-// The diary's "now", which a scenario may move.
-let now = NOON_22_NOVEMBER_2026;
+const clock = stoppedClock(new Date('2026-11-22T10:00:00Z'));
 
 beforeAll(async () => {
-  app = await createDatabaseApp(undefined, (builder) =>
-    builder.overrideProvider(CLOCK).useValue(() => now),
-  );
+  app = await createDatabaseApp(undefined, clock.prepare);
   prisma = app.get(PrismaService);
 });
 
@@ -39,7 +34,7 @@ afterAll(async () => {
 // Outfits and their wear records go with their owner.
 beforeEach(async () => {
   await prisma.user.deleteMany();
-  now = NOON_22_NOVEMBER_2026;
+  clock.reset();
   vi.restoreAllMocks();
 });
 
@@ -262,7 +257,7 @@ describe('Requirement: Memories are of the same day a year and a month ago', () 
   });
 
   it('Scenario: No such day a month ago', async () => {
-    now = new Date('2027-03-31T10:00:00Z');
+    clock.moveTo(new Date('2027-03-31T10:00:00Z'));
     const cher = await register('cher');
     // The nearest day February has; nothing may stand in for the 31st.
     await wornOn(cher, await anOutfit(cher), '2027-02-28');

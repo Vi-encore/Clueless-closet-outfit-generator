@@ -14,9 +14,6 @@ export interface MemoryDates {
   month: string | null;
 }
 
-/** What `CLOCK` provides: the moment it is now. */
-export type Clock = () => Date;
-
 /** How long ago a memory is from. */
 export type MemoryKind = (typeof MEMORY_KINDS)[number];
 

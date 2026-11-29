@@ -1,5 +1,6 @@
 import type { App } from 'supertest/types.js';
 import type { INestApplication } from '@nestjs/common';
+import type { TestingModuleBuilder } from '@nestjs/testing';
 
 /** Somebody signed up for a test, and the token that speaks for them. */
 export interface Account {
@@ -155,4 +156,11 @@ export interface ItemSeed {
 /** A signed-in person with a live connection, counting `friends:changed` events. */
 export interface Listener extends Account {
   heard: number;
+}
+
+/** The time as the API's services see it in a test: still, unless a scenario moves it. */
+export interface StoppedClock {
+  prepare: (builder: TestingModuleBuilder) => TestingModuleBuilder;
+  moveTo: (moment: Date) => void;
+  reset: () => void;
 }
