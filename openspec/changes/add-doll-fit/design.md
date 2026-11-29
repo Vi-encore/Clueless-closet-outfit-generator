@@ -81,7 +81,7 @@ line   = the slot's line width (a fraction of the frame)
 width  = auto.width × scale
 centre = 50 + x × line × 100
 left   = centre − width / 2
-top    = auto.top + y × line × 100
+top    = auto.top + y × line × 100 × (frame width / frame height)
 rotation
 ```
 

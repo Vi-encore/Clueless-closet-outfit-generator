@@ -19,19 +19,27 @@ Cut-out item photos are layered onto a silhouette / mannequin — like on Cher's
 
    Tips for a base photo: full length, facing the camera, phone at waist height from 2–3 m (less distortion), arms slightly away from the body, tight neutral clothes (otherwise your own sleeves or trouser legs will peek out from under the items), a plain background.
 2. **Item bounds.** After background removal, the PNG contains only the item on a transparent background. A pass over the pixels' alpha channel gives the box where the item really starts and ends, and the cut-out is cropped to it before it is saved (`photo/trim.ts`). The stored image then is the item's box, so the doll never reads pixels from storage, which would need CORS on the bucket.
-3. **Auto-fit by slot:**
+3. **Auto-fit by slot and type:**
    - top — the top edge of the box on the shoulder line, width matched to the shoulder width (with a factor for sleeves);
    - bottom — the top edge on the waist, width matched to the hips;
    - dress — from the shoulders; shoes — on the feet.
 
+   The factor is the slot's (top 1.5, bottom 1.3, one-piece 1.5, outerwear 1.75, shoes 1), unless the item's type has its own: a tank top 1.1, a crop top or bodysuit 1.25, a sweater or sweatshirt 1.6, a hoodie 1.65, leggings 1, a skirt 1.45, shorts 1.35, a puffer 1.9, a cardigan or blazer 1.65 (`TYPE_FIT` in `apps/web/src/features/doll/doll.constants.ts`).
+
    Length isn't adjusted separately: a crop top stays short, a midi stays long. The item's proportions are kept.
-4. **Manual fine-tuning — once per item (later; step 10 ships auto-fit only, by the author's decision).** Auto-fit isn't perfect (different shooting distances, asymmetry), so when adding an item there's a "try on the mannequin" screen: drag, scale, rotate a little. The result is saved in `Item.dollFit` and used in all outfits. `dollFit` is computed **relative to the anchors** (offset and scale in shoulder-width units), not in pixels — so an item fitted once sits the same way on the mannequin and on your photo.
+4. **Manual fine-tuning — once per item (`add-doll-fit`).** Auto-fit isn't perfect (different shooting distances, a flat-lay with spread sleeves), so an item's card leads to a fitting screen (`/wardrobe/:id/fit`): the item alone on the person's base, dragged or moved with the arrow keys, sized and tilted with sliders, "Як було" back to auto-fit. The result is saved in `Item.dollFit` and used by every doll: outfits, the diary, the memories.
+
+   `dollFit = { x, y, scale, rotation }` is **relative to the line the item hangs from**, not in pixels: `x` and `y` are shifts in widths of that line (the shoulders for a top, one-piece or outerwear, the hips for a bottom, the feet for shoes), `scale` multiplies the auto-fit width, `rotation` is a tilt in degrees. Down is measured in the same widths as across, so in percent of the frame's height it is scaled by the frame's proportions. An item fitted once therefore sits the same way on the standard mannequin, a measured one, and your photo. A new cut-out clears the fit, since it was made for another picture.
+
+   Limits: shifts −1…1, scale 0.4…4, tilt −45…45°. Scale goes as high as 4 for a photo whose sleeves are spread wide, which leaves the body a small part of the picture.
+
+   **Later: marking the item's body.** Size is still taken from the whole picture, sleeves included. Two vertical marks on the fitting screen, set on the edges of the item's body, would let auto-fit size it by the body alone, so a top photographed with its sleeves spread sits right without a large scale. The sleeves would still be drawn spread.
 5. **Layers (bottom to top):** silhouette → bottom → top → outerwear → shoes → accessories. A "tuck in" toggle puts the bottom over the top.
 6. **Rendering:**
    - display — `<img>` layers with CSS `transform` in a container with the silhouette's aspect ratio (easy to animate);
    - fitting editor — `react-konva` (ready-made scale and rotation handles);
    - saving an outfit as a picture — the same layers in a `<canvas>` → `toBlob()`.
-7. **Photo tip:** items laid out on the floor, shot from above, straight, fully in frame — like in the inspiration video.
+7. **Photo tip:** items laid out on the floor, shot from above, straight, fully in frame — like in the inspiration video. Sleeves along the body and trouser legs together: the doll sizes an item by its whole picture, so spread sleeves make it small. The photo step of a new item says so.
 
 Retro bonus: in the film "MIS-MATCH" appeared on Cher's screen — we can show that when an outfit's score is low.
 
@@ -157,7 +165,9 @@ NestJS ──POST (jobId, presigned URLs)──► Modal web endpoint ──► 
 2. The API checks the daily limit (`UsageCounter`) and the cache. If a result exists — returns a presigned URL right away. If not — creates a `TryOnJob` (`pending`) and calls Modal.
 3. Modal generates, puts the result into storage, calls the webhook → `done` (or `failed` with a reason).
 4. The client polls `GET /try-on-jobs/:id` and meanwhile shows the "scanning" animation — the same retro effect as in the video.
-5. If the month's credits are used up or Modal is unavailable — "the fitting room is closed right now" and the 2D doll.
+5. If the month's credits are used up, the queue is full, or Modal is unavailable — "the fitting room is closed right now". The person then sees their **saved try-on** of the same outfit if there is one, else the latest saved try-on with these items, and only then the 2D doll.
+
+**Every try-on is kept.** A result is stored with its cache key and stays in the person's gallery of try-ons, so an outfit tried on once is shown again rather than generated again. This matters most with a public demo (step 15), whose queue and daily runs are short: a try-on that came out well need never be asked for twice.
 
 ## Preparing item photos
 

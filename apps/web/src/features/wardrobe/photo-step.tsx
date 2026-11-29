@@ -69,6 +69,8 @@ export function PhotoStep({
           onChange={chosen}
         />
       </div>
+      {/* The doll sizes an item by its whole picture, so sleeves spread out make it small. */}
+      <p className="m-0">{uk.newItem.photoAdvice}</p>
 
       {photo.step === 'reading' && <p>{uk.newItem.preparing}</p>}
       {photo.step === 'unreadable' && <p role="alert">{uk.newItem.unreadable}</p>}

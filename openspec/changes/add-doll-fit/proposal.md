@@ -25,6 +25,7 @@ Auto-fit knows an item only by its slot: every top is the shoulders' width × 1.
   - sliders for size and tilt;
   - "Як було" returns it to auto-fit;
   - "Зберегти" saves it.
+- **An advice on the photo step** of a new item: sleeves along the body and legs together, since the doll sizes an item by its whole picture.
 
 Out of scope:
 

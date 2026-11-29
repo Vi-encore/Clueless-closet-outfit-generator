@@ -29,3 +29,10 @@ The client SHALL offer, on the card of an item with a cut-out that the doll wear
 - **GIVEN** the API refuses the fit
 - **WHEN** the person saves
 - **THEN** a dialog says it failed
+
+### Requirement: The photo step advises how to lay an item
+The client SHALL advise, where a new item's photograph is chosen, laying the item flat with its sleeves along its body and its legs together, since the doll sizes an item by its whole picture.
+
+#### Scenario: The advice
+- **WHEN** the new item screen opens
+- **THEN** the advice is shown beside the choices of a photograph

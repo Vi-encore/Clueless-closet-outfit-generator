@@ -22,7 +22,8 @@
 
 ## 5. Docs
 
-- [ ] 5.1 Write manual fine-tuning as built into `docs/try-on.md`, the units of `dollFit` into `docs/data-model.md`, and fitting into step 14 of `docs/roadmap.md`; verify `openspec validate --all` passes
+- [x] 5.0 Claude writes "The photo step advises how to lay an item" in `features/wardrobe/wardrobe.spec.tsx`, verifies it fails, and adds the advice to the photo step
+- [x] 5.1 Write manual fine-tuning as built into `docs/try-on.md`, the units of `dollFit` into `docs/data-model.md`, fitting and marking an item's body into step 14 of `docs/roadmap.md`, and keeping AI try-ons into step 15 and `docs/try-on.md`; verify `openspec validate --all` passes
 
 ## Workflow follow-up
 
