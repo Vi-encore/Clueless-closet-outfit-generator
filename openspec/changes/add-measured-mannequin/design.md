@@ -68,9 +68,9 @@ The body stands from 10 to 210 in the 220-high frame, so every body fills it top
 - across the foot and up the inside of the leg to the crotch;
 - then the right side, mirrored.
 
-Arms are a thin shape on each side, from the shoulder down to just below the hip line.
+Arms start on the torso's own edge between the shoulder and the armpit, round over the shoulder, and hang a little apart from the waist, narrowing to a rounded wrist just below the hip line.
 
-**Anchors** come from the same numbers: `shoulderY`, `shoulderWidth`, `waistY`, `hipWidth`, `ankleY`, `feetWidth`, each a fraction of the frame. `autoFit` uses them unchanged, which is why items need no fitting again.
+**Anchors** come from the same numbers, the shoulder line taken where the shoulder starts to curve, so nothing of the figure shows above a top: `shoulderY`, `shoulderWidth`, `waistY`, `hipWidth`, `ankleY`, `feetWidth`, each a fraction of the frame. `autoFit` uses them unchanged, which is why items need no fitting again.
 
 The constants (`TYPICAL`, `LINES`, `FRONT`, `FIGURE`) go in `doll.constants.ts`.
 

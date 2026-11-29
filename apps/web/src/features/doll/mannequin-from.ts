@@ -50,6 +50,8 @@ export function mannequinFrom(measurements: Measurements): Mannequin {
   const crotch = clamp(1 - inseam / height, LINES.crotch);
   const hipsAt = crotch - LINES.hipsAboveCrotch;
   const waistAt = hipsAt - LINES.waistAboveHips;
+  // Where the shoulder starts to curve down from the neck: a top hangs from here.
+  const shouldersTop = LINES.shoulders - LINES.shoulderCurve;
 
   const shoulders = half(measurements.shoulderCm ?? height * TYPICAL.shoulderShare);
   const bust = half((measurements.bustCm ?? TYPICAL.bustCm) * FRONT);
@@ -69,8 +71,11 @@ export function mannequinFrom(measurements: Measurements): Mannequin {
 
   const body = outlineOf([
     { to: left(neck, LINES.neck) },
-    { to: left(neck, LINES.shoulders - 0.015) },
-    { to: left(shoulders, LINES.shoulders + 0.015), via: left(shoulders, LINES.shoulders - 0.015) },
+    { to: left(neck, shouldersTop) },
+    {
+      to: left(shoulders, LINES.shoulders + LINES.shoulderCurve),
+      via: left(shoulders, shouldersTop),
+    },
     { to: left(bust, LINES.bust) },
     { to: left(hips, hipsAt), via: waistVia },
     { to: left(hips * 0.85, LINES.knees) },
@@ -81,16 +86,25 @@ export function mannequinFrom(measurements: Measurements): Mannequin {
     { to: left(2, LINES.knees) },
     { to: left(0, crotch) },
   ]);
+  // Each arm starts on the torso's own edge, from the shoulder down to the armpit, so no
+  // line of it crosses the body. It rounds over the shoulder and hangs a little apart from
+  // the waist and hips, narrowing to a rounded wrist just below the hip line.
+  const arm = Math.max(4, shoulders * 0.22);
+  const wristAt = hipsAt + 0.03;
+  const innerElbow = Math.max(waist + 1.5, shoulders - arm * 0.2);
+  const innerWrist = Math.min(Math.max(hips + 1, innerElbow), width / 2 - 2 - arm * 0.55);
   const arms = [left, (x: number, share: number) => mirrored(left(x, share))].map((side) => {
-    const wrist = Math.min(hips + 6, width / 2 - 1);
-    const points = [
-      side(shoulders - 1, LINES.shoulders + 0.01),
-      side(shoulders + 4, LINES.shoulders + 0.04),
-      side(wrist, hipsAt + 0.02),
-      side(wrist - 4, hipsAt + 0.02),
-      side(bust - 1, LINES.bust + 0.02),
+    const steps = [
+      `M ${at(side(shoulders, LINES.shoulders + LINES.shoulderCurve))}`,
+      `Q ${at(side(shoulders + arm, LINES.shoulders))} ${at(side(shoulders + arm * 0.9, LINES.shoulders + 0.06))}`,
+      `L ${at(side(innerElbow + arm * 0.75, waistAt))}`,
+      `L ${at(side(innerWrist + arm * 0.55, wristAt))}`,
+      `Q ${at(side(innerWrist + arm * 0.275, wristAt + 0.025))} ${at(side(innerWrist, wristAt))}`,
+      `L ${at(side(innerElbow, waistAt))}`,
+      `L ${at(side(bust, LINES.bust))}`,
+      'Z',
     ];
-    return `M ${points.map(at).join(' L ')} Z`;
+    return steps.join(' ');
   });
 
   return {
@@ -99,7 +113,7 @@ export function mannequinFrom(measurements: Measurements): Mannequin {
     head: { cx: centre, cy: FIGURE.top + head, r: head },
     body: [body, ...arms].join(' '),
     anchors: {
-      shoulderY: y(LINES.shoulders) / MANNEQUIN.height,
+      shoulderY: y(shouldersTop) / MANNEQUIN.height,
       shoulderWidth: (shoulders * 2) / width,
       waistY: y(waistAt) / MANNEQUIN.height,
       hipWidth: (hips * 2) / width,

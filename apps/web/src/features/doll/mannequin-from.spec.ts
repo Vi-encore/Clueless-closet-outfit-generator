@@ -86,6 +86,20 @@ describe('mannequinFrom', () => {
     }
   });
 
+  it('starts tops where the shoulders start, so none of the figure shows above them', () => {
+    for (const mannequin of [mannequinFrom({}), mannequinFrom({ shoulderCm: 44 })]) {
+      const neck = mannequin.head.r * 0.45;
+      const line = mannequin.anchors.shoulderY * mannequin.height;
+      const besideTheNeck = pointsOf(mannequin).filter(
+        ({ x }) => Math.abs(x - mannequin.width / 2) > neck + 0.5,
+      );
+
+      for (const { y } of besideTheNeck) {
+        expect(y).toBeGreaterThanOrEqual(line - 0.1);
+      }
+    }
+  });
+
   it('keeps the standard frame, so a measured doll fills the same box', () => {
     const { width, height } = mannequinFrom({ heightCm: 190 });
 

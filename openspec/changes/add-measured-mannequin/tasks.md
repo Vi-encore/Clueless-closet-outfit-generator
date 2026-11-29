@@ -21,7 +21,7 @@
 
 ## 5. Docs
 
-- [ ] 5.1 Write the factors as tuned into `docs/try-on.md`, and tick "entered measurements change the silhouette live" in `docs/roadmap.md`; verify `openspec validate --all` passes
+- [x] 5.1 Write the factors as tuned into `docs/try-on.md`, and tick "entered measurements change the silhouette live" in `docs/roadmap.md`; verify `openspec validate --all` passes
 
 ## Workflow follow-up
 

@@ -50,6 +50,8 @@ export const TYPICAL = {
 export const LINES = {
   neck: 0.12,
   shoulders: 0.18,
+  /** Half the height of the curve from the neck over the shoulder. */
+  shoulderCurve: 0.015,
   bust: 0.28,
   hipsAboveCrotch: 0.03,
   waistAboveHips: 0.1,
