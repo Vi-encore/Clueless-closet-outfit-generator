@@ -109,7 +109,7 @@ The client SHALL list the person's saved outfits a page at a time and open each 
 - **THEN** the not-found screen is shown
 
 ### Requirement: The doll wears the outfit
-The client SHALL draw a mannequin and place each item's cut-out on it by slot — a top from the shoulders, a bottom from the waist, a one-piece from the shoulders, outerwear from the shoulders over the rest, shoes at the feet — as wide as its line times the allowance for its type, then moved, sized and tilted by the item's own fit when it has one, keeping each image's proportions, and SHALL show an item without a cut-out beside the doll instead.
+The client SHALL draw a mannequin and place each item's cut-out on it by slot — a top from the shoulders, a bottom from the waist, a one-piece from the shoulders, outerwear from the shoulders over the rest, shoes at the feet — as wide as its line times the allowance for its type, or with its marked body as wide as its line times the body allowance, then moved, sized and tilted by the item's own fit, keeping each image's proportions, and SHALL show an item without a cut-out beside the doll.
 
 #### Scenario: A top sits on the shoulders
 - **GIVEN** a top's cut-out
@@ -142,6 +142,12 @@ The client SHALL draw a mannequin and place each item's cut-out on it by slot �
 - **WHEN** it is placed on the doll
 - **THEN** it is 1.2 times its auto-fit width
 - **AND** its centre is right of the doll's centre by a tenth of the shoulder line
+
+#### Scenario: A marked body
+- **GIVEN** a top whose body is marked from 0.3 to 0.6 of its picture
+- **WHEN** it is placed on the doll
+- **THEN** that part of the picture is as wide as the shoulders times the body allowance
+- **AND** the middle of that part is on the doll's centre
 
 ### Requirement: Outerwear can be taken off the doll
 The client SHALL offer, under a doll wearing outerwear, a checkbox that is ticked by default and, when unticked, stops drawing the outerwear while leaving the rest of the outfit on the doll; it SHALL not offer the checkbox for an outfit without outerwear on the doll.
