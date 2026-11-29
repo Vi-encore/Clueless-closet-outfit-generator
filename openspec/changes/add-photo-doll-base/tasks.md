@@ -11,8 +11,8 @@
 
 ## 3. Finding the body's lines
 
-- [ ] 3.1 Claude writes "The body's lines are found on a photo" in `features/doll/anchors-from-pose.spec.ts`; verify it fails
-- [ ] 3.2 Ask the author before installing `@mediapipe/tasks-vision` at an exact version. Add `pose.ts`, `anchorsFromPose` and centring. Verify the group's tests and `pnpm test` pass
+- [x] 3.1 Claude writes "The body's lines are found on a photo" in `features/doll/anchors-from-pose.spec.ts`; verify it fails
+- [x] 3.2 Ask the author before installing `@mediapipe/tasks-vision` at an exact version. Add `pose.ts`, `anchorsFromPose` and centring. Verify the group's tests and `pnpm test` pass
 
 ## 4. The photo on "Моя лялька"
 

@@ -135,3 +135,23 @@ export interface Base {
   mannequin: Mannequin;
   skinTone: string | null;
 }
+
+/** One landmark of a pose, as shares of the photo's width and height. */
+export interface PoseLandmark {
+  x: number;
+  y: number;
+}
+
+/** The doll's lines found on a photo, and how far across it the body's middle is. */
+export interface PhotoAnchors {
+  anchors: Anchors;
+  midline: number;
+}
+
+/** A photo's lines once it is padded so the body's middle is in the middle. */
+export interface CentredPhoto {
+  anchors: Anchors;
+  /** Pixels added on the left; the rest of the difference in width is on the right. */
+  padLeft: number;
+  width: number;
+}

@@ -131,3 +131,36 @@ export const SKIN_TONES = {
 
 /** The skin tones as a list, for drawing their choices in order. */
 export const SKIN_TONE_LIST = Object.entries(SKIN_TONES) as [keyof typeof SKIN_TONES, string][];
+
+/**
+ * Which of MediaPipe's 33 pose landmarks the doll reads: shoulders, hips, ankles, and the
+ * heel and toe of each foot.
+ */
+export const LANDMARKS = {
+  shoulders: [11, 12],
+  hips: [23, 24],
+  ankles: [27, 28],
+  feet: [29, 30, 31, 32],
+} as const;
+
+/**
+ * From joints to the body's outline. Pose landmarks are joints, inside the body: the line
+ * across the shoulders is wider than the shoulder joints are apart, the hips much wider
+ * than the hip joints. The waist sits this far from the shoulders towards the hips.
+ * Tuned on a test photo.
+ */
+export const POSE_FIT = {
+  shoulderSpread: 1.25,
+  hipSpread: 1.7,
+  feetSpread: 1.15,
+  waistBetween: 0.6,
+} as const;
+
+/**
+ * Where the pose model's runtime and the model itself come from: the WebAssembly files of
+ * the installed package's exact version, and Google's lite model, the smallest and quick
+ * enough for one photo. Fetched the first time a base photo is taken, never before.
+ */
+export const POSE_WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm';
+export const POSE_MODEL =
+  'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
