@@ -25,8 +25,12 @@ afterAll(async () => {
 });
 
 // Items go with their owner.
+// Who most scenarios are about, signed up afresh for each: the people go with their items.
+let cher: Account;
+
 beforeEach(async () => {
   await prisma.user.deleteMany();
+  cher = await register('cher');
 });
 
 async function register(username: string): Promise<Account> {
@@ -77,7 +81,6 @@ function anItem(
 
 describe('Requirement: The wardrobe is counted', () => {
   it('Scenario: Items and the share worn', async () => {
-    const cher = await register('cher');
     await anItem(cher, { wearCount: 2 });
     await anItem(cher, {});
     await anItem(cher, {});
@@ -91,7 +94,6 @@ describe('Requirement: The wardrobe is counted', () => {
   });
 
   it('Scenario: By slot and by main colour', async () => {
-    const cher = await register('cher');
     await anItem(cher, { colors: mostly('white') });
     await anItem(cher, { colors: mostly('red') });
     await anItem(cher, { slot: 'bottom', type: 'jeans' });
@@ -113,7 +115,6 @@ describe('Requirement: The wardrobe is counted', () => {
   });
 
   it("Scenario: Another person's items are not counted", async () => {
-    const cher = await register('cher');
     const dionne = await register('dionne');
     await anItem(dionne, { wearCount: 1 });
     await anItem(dionne, {});
@@ -131,7 +132,6 @@ describe('Requirement: The wardrobe is counted', () => {
 
 describe('Requirement: The most worn items are listed', () => {
   it('Scenario: The most worn first', async () => {
-    const cher = await register('cher');
     await anItem(cher, { name: 'Once', wearCount: 1 });
     await anItem(cher, { name: 'Five', wearCount: 5 });
     await anItem(cher, { name: 'Three', wearCount: 3 });
@@ -147,7 +147,6 @@ describe('Requirement: The most worn items are listed', () => {
   });
 
   it('lists five at most', async () => {
-    const cher = await register('cher');
     for (let wears = 1; wears <= 7; wears++) {
       await anItem(cher, { wearCount: wears });
     }
@@ -158,7 +157,6 @@ describe('Requirement: The most worn items are listed', () => {
 
 describe('Requirement: Cost per wear is worked out', () => {
   it('Scenario: Cost per wear', async () => {
-    const cher = await register('cher');
     await anItem(cher, {
       name: 'Coat',
       slot: 'outerwear',
@@ -186,7 +184,6 @@ describe('Requirement: Cost per wear is worked out', () => {
   });
 
   it('Scenario: Bought and not yet worn', async () => {
-    const cher = await register('cher');
     await anItem(cher, { name: 'Shoes', slot: 'shoes', type: 'sneakers', price: '2500' });
 
     const { costPerWear, unwornWithPrice } = await statsOf(cher);
@@ -208,7 +205,6 @@ const names = (page: UnwornPage) => page.items.map(({ item }) => item.name);
 
 describe('Requirement: Items not worn for a long time are found', () => {
   it('Scenario: Not worn for 90 days', async () => {
-    const cher = await register('cher');
     await anItem(cher, {
       name: 'July',
       wearCount: 1,
@@ -234,7 +230,6 @@ describe('Requirement: Items not worn for a long time are found', () => {
   });
 
   it('takes 90 days when none is given', async () => {
-    const cher = await register('cher');
     await anItem(cher, { name: 'Sixty days', createdAt: new Date('2026-09-24T12:00:00Z') });
     await anItem(cher, { name: 'A hundred days', createdAt: new Date('2026-08-15T12:00:00Z') });
 
@@ -246,7 +241,6 @@ describe('Requirement: Items not worn for a long time are found', () => {
   });
 
   it('Scenario: Read a page at a time', async () => {
-    const cher = await register('cher');
     for (const day of ['01', '02', '03']) {
       await anItem(cher, { name: `March ${day}`, createdAt: new Date(`2026-03-${day}T12:00:00Z`) });
     }
@@ -261,7 +255,6 @@ describe('Requirement: Items not worn for a long time are found', () => {
   });
 
   it('keeps one order for items unworn since the same moment', async () => {
-    const cher = await register('cher');
     const same = new Date('2026-03-01T12:00:00Z');
     for (let n = 0; n < 5; n++) {
       await anItem(cher, { name: `Same ${n}`, createdAt: same });
@@ -281,19 +274,14 @@ describe('Requirement: Items not worn for a long time are found', () => {
   });
 
   it('Scenario: A cursor that was not issued is refused', async () => {
-    const cher = await register('cher');
-
     expect((await unwornOf(cher, '?cursor=not-a-cursor')).status).toBe(400);
   });
 
   it('Scenario: Another number of days is refused', async () => {
-    const cher = await register('cher');
-
     expect((await unwornOf(cher, '?days=45')).status).toBe(400);
   });
 
   it('Scenario: Archived items are not offered', async () => {
-    const cher = await register('cher');
     await anItem(cher, {
       name: 'Archived',
       status: 'archived',
@@ -304,7 +292,6 @@ describe('Requirement: Items not worn for a long time are found', () => {
   });
 
   it("does not offer another person's items", async () => {
-    const cher = await register('cher');
     const dionne = await register('dionne');
     await anItem(dionne, { name: 'Hers', createdAt: new Date('2025-11-01T12:00:00Z') });
 

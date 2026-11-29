@@ -1,6 +1,14 @@
 import type { App } from 'supertest/types.js';
 import type { INestApplication } from '@nestjs/common';
 import type { TestingModuleBuilder } from '@nestjs/testing';
+import type { DiaryEntry, Memory } from '../src/diary/diary.interfaces.js';
+import type {
+  GenerateResponse,
+  OutfitView,
+  WearLogView,
+} from '../src/outfits/outfits.interfaces.js';
+import type { Page } from '../src/pagination.interfaces.js';
+import type { StatsView, UnwornItem } from '../src/stats/stats.interfaces.js';
 
 /** Somebody signed up for a test, and the token that speaks for them. */
 export interface Account {
@@ -76,75 +84,28 @@ export interface DateRow {
   date: string;
 }
 
-/** An outfit as the API answers with it, as far as a test reads it. */
-export interface OutfitBody {
-  id: string;
-  occasion: string;
-  score: { total: number; breakdown: Record<string, number> } | null;
-  reaction: string | null;
-  savedAt: string | null;
-  items: OutfitItemBody[];
-}
+/**
+ * What a value of the API becomes on the wire: whatever its `toJSON` answers (a `Date` and a
+ * Prisma `Decimal` both become strings), each part in turn. The bodies below are the API's own
+ * types read through it, so a test reads exactly the shape the code builds, never a copy of it
+ * written again by hand.
+ */
+export type Json<T> = T extends { toJSON(): infer Wire }
+  ? Wire
+  : T extends readonly (infer Element)[]
+    ? Json<Element>[]
+    : T extends object
+      ? { [Key in keyof T]: Json<T[Key]> }
+      : T;
 
-export interface OutfitItemBody {
-  id: string;
-  slot: string;
-  photoUrl: string | null;
-}
-
-export interface OutfitPage {
-  items: OutfitBody[];
-  nextCursor: string | null;
-}
-
-export interface GenerateBody {
-  outfit: OutfitBody | null;
-}
-
-export interface WearLogBody {
-  id: string;
-  outfitId: string;
-  date: string;
-}
-
-/** A day of the diary, as `GET /diary` and `PATCH /diary/:id` answer it. */
-export interface DiaryEntryBody {
-  id: string;
-  date: string;
-  note: string | null;
-  photoUrl: string | null;
-  outfit: OutfitBody;
-}
-
-/** A day of the diary a year or a month ago. */
-export interface MemoryBody {
-  kind: 'year' | 'month';
-  entry: DiaryEntryBody;
-}
-
-/** An item as a statistic answers it, as far as a test reads it. */
-export interface StatsItemBody {
-  id: string;
-  name: string | null;
-  wearCount: number;
-}
-
-/** What `GET /stats` answers, as far as a test reads it. */
-export interface StatsBody {
-  items: number;
-  worn: number;
-  bySlot: { slot: string; count: number }[];
-  byColor: { family: string | null; count: number }[];
-  mostWorn: StatsItemBody[];
-  costPerWear: { item: StatsItemBody; perWear: string; currency: string }[];
-  unwornWithPrice: { item: StatsItemBody; price: string; currency: string }[];
-}
-
-/** One page of `GET /stats/unworn`, as far as a test reads it. */
-export interface UnwornPage {
-  items: { item: StatsItemBody; lastWornAt: string | null }[];
-  nextCursor: string | null;
-}
+export type OutfitBody = Json<OutfitView>;
+export type OutfitPage = Json<Page<OutfitView>>;
+export type GenerateBody = Json<GenerateResponse>;
+export type WearLogBody = Json<WearLogView>;
+export type DiaryEntryBody = Json<DiaryEntry>;
+export type MemoryBody = Json<Memory>;
+export type StatsBody = Json<StatsView>;
+export type UnwornPage = Json<Page<UnwornItem>>;
 
 /** What a test needs to create an item straight in the database. */
 export interface ItemSeed {

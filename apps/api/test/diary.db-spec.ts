@@ -32,10 +32,14 @@ afterAll(async () => {
 });
 
 // Outfits and their wear records go with their owner.
+// Who most scenarios are about, signed up afresh for each: the people go with their records.
+let cher: Account;
+
 beforeEach(async () => {
   await prisma.user.deleteMany();
   clock.reset();
   vi.restoreAllMocks();
+  cher = await register('cher');
 });
 
 async function register(username: string): Promise<Account> {
@@ -100,7 +104,6 @@ async function memoriesOf(account: Account): Promise<MemoryBody[]> {
 
 describe('Requirement: A worn day takes a note and a photo', () => {
   it('Scenario: A note and a photo are added', async () => {
-    const cher = await register('cher');
     const today = await wornToday(cher);
     const key = await keyFrom(cher, '/diary/upload-url');
 
@@ -117,7 +120,6 @@ describe('Requirement: A worn day takes a note and a photo', () => {
   });
 
   it('Scenario: Clearing them', async () => {
-    const cher = await register('cher');
     const today = await wornToday(cher);
     const key = await keyFrom(cher, '/diary/upload-url');
     await call(cher, 'patch', `/diary/${today.id}`).send({ note: 'As usual', photoKey: key });
@@ -135,7 +137,6 @@ describe('Requirement: A worn day takes a note and a photo', () => {
   });
 
   it('Scenario: An empty note is no note', async () => {
-    const cher = await register('cher');
     const today = await wornToday(cher);
 
     const response = await call(cher, 'patch', `/diary/${today.id}`).send({ note: '   ' });
@@ -144,7 +145,6 @@ describe('Requirement: A worn day takes a note and a photo', () => {
   });
 
   it('Scenario: A note longer than 2000 characters is refused', async () => {
-    const cher = await register('cher');
     const today = await wornToday(cher);
 
     const response = await call(cher, 'patch', `/diary/${today.id}`).send({
@@ -155,7 +155,6 @@ describe('Requirement: A worn day takes a note and a photo', () => {
   });
 
   it("Scenario: Somebody else's record is not there", async () => {
-    const cher = await register('cher');
     const dionne = await register('dionne');
     const hers = await wornToday(cher);
 
@@ -165,7 +164,6 @@ describe('Requirement: A worn day takes a note and a photo', () => {
   });
 
   it("Scenario: Somebody else's diary key is refused", async () => {
-    const cher = await register('cher');
     const dionne = await register('dionne');
     const today = await wornToday(cher);
     const hers = await keyFrom(dionne, '/diary/upload-url');
@@ -178,8 +176,6 @@ describe('Requirement: A worn day takes a note and a photo', () => {
 
 describe("Requirement: A diary photo is uploaded like an item's, to its own folder", () => {
   it('Scenario: A diary key is issued', async () => {
-    const cher = await register('cher');
-
     expect(await keyFrom(cher, '/diary/upload-url')).toMatch(new RegExp(`^diary/${cher.id}/`));
   });
 
@@ -194,7 +190,6 @@ describe("Requirement: A diary photo is uploaded like an item's, to its own fold
 
 describe('Requirement: A key belongs to the folder it was issued for', () => {
   it('Scenario: An item key on the diary is refused', async () => {
-    const cher = await register('cher');
     const today = await wornToday(cher);
     const itemKey = await keyFrom(cher, '/items/upload-url');
 
@@ -206,7 +201,6 @@ describe('Requirement: A key belongs to the folder it was issued for', () => {
 
 describe('Requirement: A month of the diary is read in date order', () => {
   it("Scenario: The month's days are listed", async () => {
-    const cher = await register('cher');
     const outfit = await anOutfit(cher);
     await wornOn(cher, outfit, '2026-03-17');
     await wornOn(cher, outfit, '2026-04-02');
@@ -221,13 +215,10 @@ describe('Requirement: A month of the diary is read in date order', () => {
   });
 
   it('Scenario: A month in another shape is refused', async () => {
-    const cher = await register('cher');
-
     expect((await call(cher, 'get', '/diary?month=March')).status).toBe(400);
   });
 
   it("Scenario: Another person's days are not listed", async () => {
-    const cher = await register('cher');
     const dionne = await register('dionne');
     await wornOn(dionne, await anOutfit(dionne), '2026-03-10');
 
@@ -239,7 +230,6 @@ describe('Requirement: A month of the diary is read in date order', () => {
 
 describe('Requirement: Memories are of the same day a year and a month ago', () => {
   it('Scenario: A year ago today', async () => {
-    const cher = await register('cher');
     const id = await wornOn(cher, await anOutfit(cher), '2025-11-22');
 
     const memories = await memoriesOf(cher);
@@ -248,7 +238,6 @@ describe('Requirement: Memories are of the same day a year and a month ago', () 
   });
 
   it('Scenario: A month ago today', async () => {
-    const cher = await register('cher');
     const id = await wornOn(cher, await anOutfit(cher), '2026-10-22');
 
     const memories = await memoriesOf(cher);
@@ -258,7 +247,6 @@ describe('Requirement: Memories are of the same day a year and a month ago', () 
 
   it('Scenario: No such day a month ago', async () => {
     clock.moveTo(new Date('2027-03-31T10:00:00Z'));
-    const cher = await register('cher');
     // The nearest day February has; nothing may stand in for the 31st.
     await wornOn(cher, await anOutfit(cher), '2027-02-28');
 
@@ -266,7 +254,6 @@ describe('Requirement: Memories are of the same day a year and a month ago', () 
   });
 
   it('Scenario: Nothing to remember', async () => {
-    const cher = await register('cher');
     await wornOn(cher, await anOutfit(cher), '2026-11-21');
 
     const response = await call(cher, 'get', '/diary/memories');
@@ -276,7 +263,6 @@ describe('Requirement: Memories are of the same day a year and a month ago', () 
   });
 
   it("Scenario: Another person's days are not remembered", async () => {
-    const cher = await register('cher');
     const dionne = await register('dionne');
     await wornOn(dionne, await anOutfit(dionne), '2025-11-22');
 
