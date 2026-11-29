@@ -1,6 +1,6 @@
 import { SLOTS } from '@closet/core';
 import { Inject, Injectable } from '@nestjs/common';
-import { Prisma } from '../generated/prisma/client.js';
+import { Prisma, type Item } from '../generated/prisma/client.js';
 import type { Page } from '../pagination.interfaces.js';
 import { ItemsService } from '../items/items.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -10,7 +10,9 @@ import { DAY_MS, MOST_WORN, slotColumnSchema } from './stats.constants.js';
 import type { UnwornQuery } from './requests/unworn.query.js';
 import type {
   CostPerWear,
+  DescribedLine,
   PricedItem,
+  Ranked,
   SlotCount,
   StatsView,
   UnwornItem,
@@ -23,6 +25,7 @@ import {
   encodeCursor,
   moneyOf,
   perWear,
+  ranked,
 } from './stats.utils.js';
 
 /**
@@ -59,29 +62,34 @@ export class StatsService {
       .map(({ slot, _count }) => ({ slot: slotColumnSchema.parse(slot), count: _count._all }))
       .sort((a, b) => SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot));
 
-    const paidFor = priced
-      .filter((row) => row.wearCount > 0)
-      .map((row) => ({ row, cents: perWear(String(row.price), row.wearCount) }))
-      .sort((a, b) => a.cents - b.cents);
-    const waiting = priced
-      .filter((row) => row.wearCount === 0)
-      .map((row) => ({ row, cents: centsOf(String(row.price)) }))
-      .sort((a, b) => b.cents - a.cents);
+    // Cheapest per wear first, and the dearest of what is still waiting to be worn.
+    const paidFor = ranked(
+      priced,
+      (row) => row.wearCount > 0,
+      (row) => perWear(String(row.price), row.wearCount),
+      'ascending',
+    );
+    const waiting = ranked(
+      priced,
+      (row) => row.wearCount === 0,
+      (row) => centsOf(String(row.price)),
+      'descending',
+    );
 
-    const [mostWornViews, paidForViews, waitingViews] = await Promise.all([
+    const [mostWornViews, paidForLines, waitingLines] = await Promise.all([
       this.items.views(mostWorn),
-      this.items.views(paidFor.map(({ row }) => row)),
-      this.items.views(waiting.map(({ row }) => row)),
+      this.described(paidFor),
+      this.described(waiting),
     ]);
 
-    const costPerWear: CostPerWear[] = paidFor.map(({ row, cents }, index) => ({
-      item: paidForViews[index] ?? this.missing(row.id),
-      perWear: moneyOf(cents),
+    const costPerWear: CostPerWear[] = paidForLines.map(({ item, row, amount }) => ({
+      item,
+      perWear: moneyOf(amount),
       currency: row.currency,
     }));
-    const unwornWithPrice: PricedItem[] = waiting.map(({ row, cents }, index) => ({
-      item: waitingViews[index] ?? this.missing(row.id),
-      price: moneyOf(cents),
+    const unwornWithPrice: PricedItem[] = waitingLines.map(({ item, row, amount }) => ({
+      item,
+      price: moneyOf(amount),
       currency: row.currency,
     }));
 
@@ -141,6 +149,16 @@ export class StatsService {
       nextCursor:
         rows.length > query.limit && last !== undefined ? encodeCursor(last.since, last.id) : null,
     };
+  }
+
+  /** Each ranked row with its item described as the wardrobe describes it, in the same order. */
+  private async described(lines: Ranked<Item>[]): Promise<DescribedLine<Item>[]> {
+    const views = await this.items.views(lines.map(({ row }) => row));
+
+    return lines.map((line, index) => ({
+      ...line,
+      item: views[index] ?? this.missing(line.row.id),
+    }));
   }
 
   /** `views` answers one view per row, in order; a gap would be a bug here, not a state. */

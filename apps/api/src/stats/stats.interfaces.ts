@@ -65,3 +65,17 @@ export interface UnwornCursor {
   since: Date;
   id: string;
 }
+
+/** Which way a list is ranked by its amount. */
+export type RankOrder = 'ascending' | 'descending';
+
+/** A row kept for a list, and the amount it is ranked by. */
+export interface Ranked<Row> {
+  row: Row;
+  amount: number;
+}
+
+/** A ranked row, and the item as the wardrobe describes it. */
+export interface DescribedLine<Row> extends Ranked<Row> {
+  item: ItemView;
+}

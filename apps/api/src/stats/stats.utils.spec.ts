@@ -6,6 +6,7 @@ import {
   encodeCursor,
   moneyOf,
   perWear,
+  ranked,
 } from './stats.utils.js';
 
 const mostly = (family: string, hex = '#808080') => [
@@ -87,5 +88,47 @@ describe('the unworn cursor', () => {
     expect(
       decodeCursor(Buffer.from('2026-03-01T00:00:00.000Z_me').toString('base64url')),
     ).toBeNull();
+  });
+});
+
+describe('ranked', () => {
+  const rows = [
+    { name: 'coat', price: 30, wears: 4 },
+    { name: 'shoes', price: 25, wears: 0 },
+    { name: 'dress', price: 12, wears: 6 },
+  ];
+
+  it('keeps the rows asked for, each with its amount, cheapest first', () => {
+    const cheapest = ranked(
+      rows,
+      ({ wears }) => wears > 0,
+      ({ price, wears }) => price / wears,
+      'ascending',
+    );
+
+    expect(cheapest.map(({ row, amount }) => [row.name, amount])).toEqual([
+      ['dress', 2],
+      ['coat', 7.5],
+    ]);
+  });
+
+  it('puts the largest first when asked', () => {
+    const dearest = ranked(
+      rows,
+      () => true,
+      ({ price }) => price,
+      'descending',
+    );
+
+    expect(dearest.map(({ row }) => row.name)).toEqual(['coat', 'shoes', 'dress']);
+  });
+});
+
+describe('the cursor id', () => {
+  it('is any uuid zod believes, upper case included', () => {
+    const since = new Date('2026-03-01T00:00:00.000Z');
+    const id = '5EC22A94-2E82-4241-A4B3-0F08B405064D';
+
+    expect(decodeCursor(encodeCursor(since, id))).toEqual({ since, id });
   });
 });

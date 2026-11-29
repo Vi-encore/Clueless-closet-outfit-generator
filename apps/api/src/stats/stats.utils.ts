@@ -1,6 +1,6 @@
 import { COLOR_FAMILIES, mainColor, type ColorFamily } from '@closet/core';
-import { colorsColumnSchema } from './stats.constants.js';
-import type { ColorCount, ColorRow, UnwornCursor } from './stats.interfaces.js';
+import { colorsColumnSchema, cursorIdSchema } from './stats.constants.js';
+import type { ColorCount, ColorRow, RankOrder, Ranked, UnwornCursor } from './stats.interfaces.js';
 
 /**
  * How many items are mostly of each colour family, most first; a tie keeps the order of
@@ -51,8 +51,6 @@ export function perWear(price: string, wears: number): number {
   return Math.round(centsOf(price) / wears);
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-
 /**
  * The cursor of a page of unworn items: the moment and id of its last item, which the
  * next page starts after. Opaque to a client, which only ever hands it back.
@@ -75,9 +73,31 @@ export function decodeCursor(text: string): UnwornCursor | null {
   const since = new Date(moment);
 
   // Written back exactly as `toISOString` wrote it, or it is not one of ours.
-  if (Number.isNaN(since.getTime()) || since.toISOString() !== moment || !UUID.test(id)) {
+  if (
+    Number.isNaN(since.getTime()) ||
+    since.toISOString() !== moment ||
+    !cursorIdSchema.safeParse(id).success
+  ) {
     return null;
   }
 
   return { since, id };
+}
+
+/**
+ * The rows a list keeps, each with the amount it is ranked by, in that order: the one
+ * filter, amount and sort every ranked list of the statistics had spelled out again.
+ */
+export function ranked<Row>(
+  rows: readonly Row[],
+  keep: (row: Row) => boolean,
+  amountOf: (row: Row) => number,
+  order: RankOrder,
+): Ranked<Row>[] {
+  const sign = order === 'ascending' ? 1 : -1;
+
+  return rows
+    .filter(keep)
+    .map((row) => ({ row, amount: amountOf(row) }))
+    .sort((a, b) => sign * (a.amount - b.amount));
 }

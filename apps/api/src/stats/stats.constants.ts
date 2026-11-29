@@ -16,3 +16,6 @@ export const UNWORN_DAYS = ['30', '90', '180'] as const;
 export const DEFAULT_UNWORN_DAYS = '90';
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The id half of an unworn cursor: whatever the API's ids are, zod's uuid says. */
+export const cursorIdSchema = z.uuid();
