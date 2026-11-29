@@ -189,18 +189,23 @@ Photos are kept in two folders. An item's photo is under `items/<ownerId>/`, and
 
 ## BodyProfile (optional)
 
-Measurements for the [mannequin from your measurements](try-on.md#mannequin-from-your-measurements). One per user, all fields optional.
+Measurements for the [mannequin from your measurements](try-on.md#mannequin-from-your-measurements). One per user at most, keyed by its owner, every field optional.
 
 | Field | Description |
 |---|---|
-| `userId` | Owner (1 : 1) |
-| `heightCm`, `bustCm`, `waistCm`, `hipsCm` | Height and circumferences |
-| `shoulderCm`, `inseamCm` | Shoulder width, leg length; computed if empty |
-| `skinTone` | The mannequin's skin tone; empty — neutral grey |
-| `dollBase` | Doll base: `default` / `measured` / `photo` (+ `referencePhotoId`) |
+| `userId` | Owner (1 : 1), the key; the row is deleted with the user |
+| `heightCm`, `bustCm`, `waistCm`, `hipsCm` | Height and circumferences, whole centimetres |
+| `shoulderCm`, `inseamCm` | Shoulder width, leg length; computed from the rest if empty |
+| `skinTone` | The mannequin's skin tone as `#rrggbb`; empty — neutral grey |
+| `dollBase` | Doll base, a `DOLL_BASES` code from core: `default` / `measured` (`photo` + `referencePhotoId` come with `add-photo-doll-base`) |
 | `updatedAt` | |
 
-Owner only: not shown to friends, not sent to AI.
+Each measurement has a range in core's `BODY_LIMITS` (height 120–220, bust 60–160, waist 45–150, hips 60–170, shoulders 28–60, leg 55–110), shared by the API's check and the client's sliders.
+
+- `GET /body` answers the caller's profile, every field empty on `default` when nothing was saved.
+- `PUT /body` replaces it whole: a field not sent is cleared.
+
+Owner only: no other route reads it, it is not shown to friends and not sent to AI.
 
 ## ReferencePhoto, TryOnJob, UsageCounter
 

@@ -12,7 +12,7 @@
 
 ## 3. Docs
 
-- [ ] 3.1 Update `BodyProfile` in `docs/data-model.md` (`default` / `measured` for now, whole centimetres, the routes); verify `openspec validate --all` passes
+- [x] 3.1 Update `BodyProfile` in `docs/data-model.md` (`default` / `measured` for now, whole centimetres, the routes); verify `openspec validate --all` passes
 
 ## Workflow follow-up
 
