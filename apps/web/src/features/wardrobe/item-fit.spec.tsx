@@ -86,7 +86,10 @@ describe('Requirement: An item can be fitted on the doll', () => {
     await person.click(screen.getByRole('button', { name: uk.fit.save }));
 
     await waitFor(() => expect(sent).toHaveLength(1));
-    expect(sent[0]).toEqual({ dollFit: { x: 0.02, y: 0, scale: 1.3, rotation: 0 } });
+    expect(sent[0]).toEqual({
+      dollFit: { x: 0.02, y: 0, scale: 1.3, rotation: 0 },
+      bodyMarks: null,
+    });
     expect(await screen.findByText(uk.fit.saved)).toBeInTheDocument();
   });
 
@@ -103,7 +106,10 @@ describe('Requirement: An item can be fitted on the doll', () => {
     await person.click(screen.getByRole('button', { name: uk.fit.save }));
 
     await waitFor(() => expect(sent).toHaveLength(1));
-    expect(sent[0]).toEqual({ dollFit: { x: -1, y: 0.1, scale: 1, rotation: 0 } });
+    expect(sent[0]).toEqual({
+      dollFit: { x: -1, y: 0.1, scale: 1, rotation: 0 },
+      bodyMarks: null,
+    });
   });
 
   it('shows the item moved as it is moved', async () => {
@@ -127,7 +133,7 @@ describe('Requirement: An item can be fitted on the doll', () => {
     await person.click(await screen.findByRole('button', { name: uk.fit.reset }));
     await person.click(screen.getByRole('button', { name: uk.fit.save }));
 
-    await waitFor(() => expect(sent).toEqual([{ dollFit: null }]));
+    await waitFor(() => expect(sent).toEqual([{ dollFit: null, bodyMarks: null }]));
   });
 
   it('Scenario: A failed save', async () => {
@@ -150,5 +156,74 @@ describe('Requirement: An item can be fitted on the doll', () => {
     await person.click(await screen.findByRole('button', { name: uk.window.back }));
 
     expect(await screen.findByRole('link', { name: uk.fit.open })).toBeInTheDocument();
+  });
+});
+
+describe("Requirement: An item's body can be marked", () => {
+  const mark = (name: string, percent: number) =>
+    fireEvent.change(screen.getByRole('slider', { name }), { target: { value: String(percent) } });
+
+  it('Scenario: Marked and saved', async () => {
+    const person = userEvent.setup();
+    const sent = owning(tee);
+    renderApp(`/wardrobe/${tee.id}/fit`);
+    await fittingScreen();
+
+    mark(uk.fit.leftMark, 30);
+    mark(uk.fit.rightMark, 70);
+    await person.click(screen.getByRole('button', { name: uk.fit.save }));
+
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]).toEqual({ dollFit: null, bodyMarks: { left: 0.3, right: 0.7 } });
+  });
+
+  it('Scenario: The doll follows the marks', async () => {
+    owning(tee);
+    renderApp(`/wardrobe/${tee.id}/fit`);
+    const figure = within(await fittingScreen()).getByRole('figure', { name: uk.outfits.doll });
+    const width = () => Number.parseFloat(within(figure).getByRole('img').style.width);
+    const before = width();
+
+    mark(uk.fit.leftMark, 35);
+    mark(uk.fit.rightMark, 65);
+
+    expect(width()).toBeGreaterThan(before);
+  });
+
+  it('keeps the marks in order and apart', async () => {
+    owning(tee);
+    renderApp(`/wardrobe/${tee.id}/fit`);
+    await fittingScreen();
+
+    mark(uk.fit.rightMark, 40);
+    mark(uk.fit.leftMark, 90);
+
+    expect(screen.getByRole('slider', { name: uk.fit.leftMark })).toHaveValue('30');
+  });
+
+  it('Scenario: Marks cleared', async () => {
+    const person = userEvent.setup();
+    const sent = owning({ ...tee, bodyMarks: { left: 0.3, right: 0.7 } });
+    renderApp(`/wardrobe/${tee.id}/fit`);
+
+    await person.click(await screen.findByRole('button', { name: uk.fit.clearMarks }));
+    await person.click(screen.getByRole('button', { name: uk.fit.save }));
+
+    await waitFor(() => expect(sent).toEqual([{ dollFit: null, bodyMarks: null }]));
+  });
+
+  it('Scenario: Shoes', async () => {
+    const boots = anItem({
+      id: 'boots',
+      name: 'Boots',
+      slot: 'shoes',
+      type: 'boots',
+      cutoutUrl: 'https://s.test/boots.webp',
+    });
+    owning(boots);
+    renderApp(`/wardrobe/${boots.id}/fit`);
+
+    expect(await screen.findByRole('slider', { name: uk.fit.size })).toBeInTheDocument();
+    expect(screen.queryByRole('slider', { name: uk.fit.leftMark })).not.toBeInTheDocument();
   });
 });

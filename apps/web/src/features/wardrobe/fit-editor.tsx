@@ -1,18 +1,20 @@
-import { DOLL_FIT_LIMITS, type DollFit } from '@closet/core';
+import { DOLL_FIT_LIMITS, type BodyMarks as Marks, type DollFit } from '@closet/core';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { uk } from '../../shared/i18n/uk';
 import { ErrorDialog } from '../../shared/ui/error-dialog';
 import { Window } from '../../shared/ui/window';
 import { DollFigure, lineOf, useBase } from '../doll';
-import { setDollFit } from './wardrobe.api';
+import { BodyMarks } from './body-marks';
+import { setFitting } from './wardrobe.api';
 import { FIT_ARROWS, FIT_START, FIT_STEP, FIT_STEP_LARGE, itemKeys } from './wardrobe.constants';
 import type { DragPoint, FitEditorProps } from './wardrobe.interfaces';
 import { nudged, withinFit } from './wardrobe.utils';
 
 /**
  * The item alone on the person's base, drawn exactly as every doll will draw it, with its
- * fit as a draft: dragged or moved with the arrow keys, sized and tilted with sliders.
+ * fit as a draft: dragged or moved with the arrow keys, sized and tilted with sliders, and
+ * the marks of its body as a second one.
  * Nothing is sent until it is saved; then every cached outfit is asked for again, since
  * each holds its own copy of the item.
  */
@@ -22,9 +24,10 @@ export function FitEditor({ item }: FitEditorProps) {
   const sizeId = useId();
   const tiltId = useId();
   const [fit, setFit] = useState<DollFit | null>(item.dollFit);
+  const [marks, setMarks] = useState<Marks | null>(item.bodyMarks);
   const dragFrom = useRef<DragPoint | null>(null);
   const saving = useMutation({
-    mutationFn: () => setDollFit(item.id, fit),
+    mutationFn: () => setFitting(item.id, { dollFit: fit, bodyMarks: marks }),
     onSuccess: (answer) => {
       queryClient.setQueryData(itemKeys.one(item.id), answer);
       void queryClient.invalidateQueries();
@@ -54,8 +57,10 @@ export function FitEditor({ item }: FitEditorProps) {
 
   const dragged = (event: PointerEvent<HTMLButtonElement>) => {
     const from = dragFrom.current;
-    // Both ways in widths of the line: the doll's width in pixels times the line's share.
-    const span = event.currentTarget.getBoundingClientRect().width * line;
+    // Both ways in widths of the line: the doll's own frame in pixels, without the room
+    // beside it, times the line's share.
+    const frame = event.currentTarget.parentElement?.querySelector('.doll-frame');
+    const span = (frame?.getBoundingClientRect().width ?? 0) * line;
 
     if (from === null || span <= 0) {
       return;
@@ -71,7 +76,7 @@ export function FitEditor({ item }: FitEditorProps) {
     <Window title={uk.fit.title(name)} parent={`/wardrobe/${item.id}`} wide>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
         <div className="relative mx-auto w-56 shrink-0">
-          <DollFigure items={[{ ...item, dollFit: fit }]} showFigure />
+          <DollFigure items={[{ ...item, dollFit: fit, bodyMarks: marks }]} showFigure />
           {/* A button, so it takes focus and keys as any control does; pressing it does nothing.
               Above the item's picture, which would otherwise take the pointer and start the
               browser's own drag of an image. */}
@@ -143,6 +148,17 @@ export function FitEditor({ item }: FitEditorProps) {
               }
             />
           </div>
+          {item.slot !== 'shoes' && item.cutoutUrl !== null && (
+            <BodyMarks
+              src={item.cutoutUrl}
+              alt={uk.fit.marksPicture(name)}
+              marks={marks}
+              onChange={(next) => {
+                setMarks(next);
+                saving.reset();
+              }}
+            />
+          )}
           <p className="m-0">{uk.fit.same}</p>
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={() => change(() => null)} disabled={fit === null}>

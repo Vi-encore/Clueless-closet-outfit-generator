@@ -303,6 +303,20 @@ export interface FitEditorProps {
   item: Item;
 }
 
+/** What the fitting screen saves: the item's fit and the marks of its body. */
+export interface Fitting {
+  dollFit: DollFit | null;
+  bodyMarks: BodyMarks | null;
+}
+
+export interface BodyMarksProps {
+  /** The item's cut-out, drawn with a line at each mark. */
+  src: string;
+  alt: string;
+  marks: BodyMarks | null;
+  onChange: (marks: BodyMarks | null) => void;
+}
+
 /** Where a pointer was when it last moved the item, in the page's pixels. */
 export interface DragPoint {
   x: number;

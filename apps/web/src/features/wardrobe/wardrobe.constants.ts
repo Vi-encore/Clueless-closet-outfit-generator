@@ -1,4 +1,4 @@
-import type { DollFit } from '@closet/core';
+import { BODY_MARKS_GAP, type BodyMarks, type DollFit } from '@closet/core';
 import type { WardrobeFilter } from './wardrobe.interfaces';
 
 /** Thrown by the archive form and read back in `describeArchiveFailure`, like anything else that stops it. */
@@ -35,3 +35,9 @@ export const FIT_ARROWS: Readonly<Record<string, readonly [number, number]>> = {
   ArrowUp: [0, -1],
   ArrowDown: [0, 1],
 };
+
+/** Where the marks stand before any is set: the whole picture is the body. */
+export const WHOLE_PICTURE: BodyMarks = { left: 0, right: 1 };
+
+/** The narrowest a marked body may be, in the percent the sliders count in. */
+export const MARKS_GAP_PERCENT = Math.round(BODY_MARKS_GAP * 100);

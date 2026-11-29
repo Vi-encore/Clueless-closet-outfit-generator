@@ -103,3 +103,8 @@ export function withinFit(field: DollFitField, value: number): number {
 export function nudged(fit: DollFit, across: number, down: number): DollFit {
   return { ...fit, x: withinFit('x', fit.x + across), y: withinFit('y', fit.y + down) };
 }
+
+/** A share of 0-1 as the whole percent a slider counts in. */
+export function percentOf(share: number): number {
+  return Math.round(share * 100);
+}

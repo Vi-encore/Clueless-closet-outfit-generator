@@ -17,8 +17,8 @@
 
 ## 4. Marking on the fitting screen
 
-- [ ] 4.1 Claude writes "An item's body can be marked" in `features/wardrobe/item-fit.spec.tsx`; verify it fails
-- [ ] 4.2 Add `BodyMarks`, the marks draft and saving in `FitEditor`, and the words. Verify the group's tests and `pnpm test` pass, and the author marks the long sleeve
+- [x] 4.1 Claude writes "An item's body can be marked" in `features/wardrobe/item-fit.spec.tsx`; verify it fails
+- [x] 4.2 Add `BodyMarks`, the marks draft and saving in `FitEditor`, and the words. Verify the group's tests and `pnpm test` pass, and the author marks the long sleeve
 
 ## 5. Docs
 
