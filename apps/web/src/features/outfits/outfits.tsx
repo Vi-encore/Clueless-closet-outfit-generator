@@ -84,11 +84,11 @@ export function Outfits() {
               ))}
             </select>
           </div>
-          {/* Two halves of one row: the thing to do, and where the kept ones are. */}
+          {/* The thing to do across the row, and below it, where the kept and the worn ones are. */}
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
-              className="action text-sm"
+              className="action col-span-2 text-sm"
               disabled={generation.isPending}
               onClick={ask}
             >
@@ -96,6 +96,9 @@ export function Outfits() {
             </button>
             <Link to="/outfits/saved" className="secondary text-sm">
               {uk.outfits.toSaved}
+            </Link>
+            <Link to="/outfits/worn" className="secondary text-sm">
+              {uk.outfits.toWorn}
             </Link>
           </div>
         </div>

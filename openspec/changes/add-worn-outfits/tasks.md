@@ -17,8 +17,8 @@
 
 ## 4. The worn list (web)
 
-- [ ] 4.1 Claude writes "Worn outfits can be found again" in `features/outfits/outfits.spec.tsx`; verify it fails
-- [ ] 4.2 Add `WornOutfits`, its route, query and key, the link, and the invalidation on wear. Verify the group's tests and `pnpm test` pass, and the author deletes her two mistaken entries
+- [x] 4.1 Claude writes "Worn outfits can be found again" in `features/outfits/outfits.spec.tsx`; verify it fails
+- [x] 4.2 Add `WornOutfits`, its route, query and key, the link, and the invalidation on wear. Verify the group's tests and `pnpm test` pass, and the author deletes her two mistaken entries
 
 ## 5. Docs
 

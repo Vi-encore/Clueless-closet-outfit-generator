@@ -11,5 +11,6 @@ export const DEFAULT_OCCASION: OccasionCode = 'casual';
 export const outfitKeys = {
   all: ['outfits'] as const,
   saved: () => [...outfitKeys.all, 'saved'] as const,
+  worn: () => [...outfitKeys.all, 'worn'] as const,
   one: (id: string) => [...outfitKeys.all, id] as const,
 };

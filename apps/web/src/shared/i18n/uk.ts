@@ -447,6 +447,11 @@ export const uk = {
     savedEmpty: 'Збережених образів поки немає.',
     more: 'Показати ще',
     savedOutfit: (occasion: string, date: string) => `${occasion}, ${date}`,
+    toWorn: 'Вдягнуті образи',
+    worn: 'Вдягнуті образи',
+    wornEmpty: 'Ви ще не записували, що вдягали. Натисніть «Ношу сьогодні» під образом.',
+    wornOutfit: (occasion: string, date: string, times: number) =>
+      `${occasion}: востаннє ${date}, ${times} ${pluralUk(times, 'раз', 'рази', 'разів')}`,
   },
   diary: {
     title: 'Щоденник',
