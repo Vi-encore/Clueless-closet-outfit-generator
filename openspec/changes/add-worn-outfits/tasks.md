@@ -12,8 +12,8 @@
 
 ## 3. Deleting in the diary (web)
 
-- [ ] 3.1 Claude writes "A day's entry can be deleted" in `features/diary/diary.spec.tsx`; verify it fails
-- [ ] 3.2 Add the delete action, the confirmation, the cache updates and the words. Verify the group's tests and `pnpm test` pass
+- [x] 3.1 Claude writes "A day's entry can be deleted" in `features/diary/diary.spec.tsx`; verify it fails
+- [x] 3.2 Add the delete action, the confirmation, the cache updates and the words. Verify the group's tests and `pnpm test` pass
 
 ## 4. The worn list (web)
 

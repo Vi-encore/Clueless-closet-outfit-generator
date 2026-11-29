@@ -396,3 +396,82 @@ describe('Requirement: Memories are on the desktop', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });
+
+describe("Requirement: A day's entry can be deleted", () => {
+  const first = aDiaryEntry({ id: '00000000-0000-4000-8000-0000000000d1', note: 'By mistake' });
+  const second = aDiaryEntry({ id: '00000000-0000-4000-8000-0000000000d2', note: 'The real one' });
+
+  /** Signed in with two entries on one day; a delete takes one out, and is kept. */
+  function twoEntries(answer: number = 204) {
+    const deleted: string[] = [];
+    let days = [first, second];
+    signedIn();
+    server.use(
+      http.get(`${API}/diary`, () => HttpResponse.json(days)),
+      http.delete(`${API}/diary/:id`, ({ params }) => {
+        deleted.push(String(params.id));
+        if (answer !== 204) {
+          return HttpResponse.json({}, { status: answer });
+        }
+        days = days.filter(({ id }) => id !== params.id);
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    return deleted;
+  }
+
+  const notes = () =>
+    screen.getAllByLabelText(uk.diary.note).map((field) => (field as HTMLTextAreaElement).value);
+
+  it('Scenario: Deleted', async () => {
+    const person = userEvent.setup();
+    const deleted = twoEntries();
+    renderApp('/diary/2026-03-17');
+    const [mistake] = await screen.findAllByRole('button', { name: uk.diary.deleteEntry });
+
+    await person.click(mistake as HTMLElement);
+    await person.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', {
+        name: uk.diary.deleteEntry,
+      }),
+    );
+
+    await waitFor(() => expect(deleted).toEqual([first.id]));
+    await waitFor(() => expect(notes()).toEqual(['The real one']));
+  });
+
+  it('Scenario: Not confirmed', async () => {
+    const person = userEvent.setup();
+    const deleted = twoEntries();
+    renderApp('/diary/2026-03-17');
+    const [mistake] = await screen.findAllByRole('button', { name: uk.diary.deleteEntry });
+
+    await person.click(mistake as HTMLElement);
+    await person.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', {
+        name: uk.dialog.cancel,
+      }),
+    );
+
+    expect(deleted).toEqual([]);
+    expect(notes()).toEqual(['By mistake', 'The real one']);
+  });
+
+  it('Scenario: A failed delete', async () => {
+    const person = userEvent.setup();
+    twoEntries(500);
+    renderApp('/diary/2026-03-17');
+    const [mistake] = await screen.findAllByRole('button', { name: uk.diary.deleteEntry });
+
+    await person.click(mistake as HTMLElement);
+    await person.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', {
+        name: uk.diary.deleteEntry,
+      }),
+    );
+
+    const failure = await screen.findByRole('alertdialog');
+    expect(within(failure).getByText(uk.diary.deleteFailed)).toBeInTheDocument();
+    expect(notes()).toEqual(['By mistake', 'The real one']);
+  });
+});
