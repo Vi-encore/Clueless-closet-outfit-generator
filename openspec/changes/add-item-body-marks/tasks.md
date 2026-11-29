@@ -2,8 +2,8 @@
 
 ## 1. Marks in core
 
-- [ ] 1.1 Claude writes the rules of body marks in `packages/core/src/fit/fit.test.ts`; verify it fails
-- [ ] 1.2 Add `BODY_MARKS_GAP`, `bodyMarksSchema` and `BodyMarks`. Verify `pnpm test` passes
+- [x] 1.1 Claude writes the rules of body marks in `packages/core/src/fit/fit.test.ts`; verify it fails
+- [x] 1.2 Add `BODY_MARKS_GAP`, `bodyMarksSchema` and `BodyMarks`. Verify `pnpm test` passes
 
 ## 2. The API keeps them
 

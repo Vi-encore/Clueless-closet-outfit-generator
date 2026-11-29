@@ -26,3 +26,22 @@ export const dollFitSchema = z.object({
 });
 
 export type DollFit = z.infer<typeof dollFitSchema>;
+
+/** The narrowest an item's marked body may be, as a share of its picture's width. */
+export const BODY_MARKS_GAP = 0.1;
+
+const share = z.number().min(0).max(1);
+
+/**
+ * Where an item's body starts and ends across its cut-out, as shares of the picture's
+ * width from its left edge: sleeves spread out beyond them do not set the item's size.
+ * A hair of slack in the gap, so marks stepped by hundredths land on it exactly.
+ */
+export const bodyMarksSchema = z
+  .object({ left: share, right: share })
+  .refine(({ left, right }) => right - left >= BODY_MARKS_GAP - 1e-9, {
+    error: `The right mark must be at least ${BODY_MARKS_GAP} right of the left one`,
+    path: ['right'],
+  });
+
+export type BodyMarks = z.infer<typeof bodyMarksSchema>;
