@@ -16,8 +16,8 @@
 
 ## 4. The photo on "Моя лялька"
 
-- [ ] 4.1 Claude writes "A base photo is taken on «Моя лялька»" in `features/doll/doll.spec.tsx`, with the pipeline and the pose mocked; verify it fails
-- [ ] 4.2 Add the base choice, `PhotoBaseStep`, `MarkerEditor`, the upload and saving, and the words. Verify the group's tests and `pnpm test` pass
+- [x] 4.1 Claude writes "A base photo is taken on «Моя лялька»" in `features/doll/doll.spec.tsx`, with the pipeline and the pose mocked; verify it fails
+- [x] 4.2 Add the base choice, `PhotoBaseStep`, `MarkerEditor`, the upload and saving, and the words. Verify the group's tests and `pnpm test` pass
 
 ## 5. Every doll on the photo
 

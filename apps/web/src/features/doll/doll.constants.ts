@@ -1,4 +1,5 @@
 import { BODY_LIMITS, type ItemType, type MeasurementKey } from '@closet/core';
+import type { Marker } from './doll.interfaces';
 import { uk } from '../../shared/i18n/uk';
 
 /**
@@ -164,3 +165,32 @@ export const POSE_FIT = {
 export const POSE_WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm';
 export const POSE_MODEL =
   'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+
+/** The markers on a base photo, from the top. */
+export const MARKERS: readonly Marker[] = [
+  { name: 'shoulders', y: 'shoulderY', width: 'shoulderWidth' },
+  { name: 'waist', y: 'waistY' },
+  { name: 'hips', width: 'hipWidth', below: 'waistY' },
+  { name: 'ankles', y: 'ankleY' },
+  { name: 'feet', width: 'feetWidth', below: 'ankleY' },
+];
+
+/** How far below its anchor a width-only marker is drawn, as a share of the photo. */
+export const MARKER_BELOW = 0.06;
+
+/** How far an arrow key moves a marker, as a share of the photo. */
+export const MARKER_STEP = 0.005;
+
+/** How close the lines may come to one another, from the shoulders down. */
+export const MARKER_GAP = 0.02;
+
+/** Which way each arrow key moves a marker: across widens it, down lowers it. */
+export const MARKER_ARROWS: Readonly<Record<string, readonly [number, number]>> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
+
+/** The key a base photo carries in the draft until it is uploaded and given its own. */
+export const NEW_PHOTO_KEY = 'new';

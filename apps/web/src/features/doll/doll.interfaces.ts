@@ -136,6 +136,53 @@ export interface Base {
   skinTone: string | null;
 }
 
+/** A base photo just taken: the picture to upload, and what was found on it. */
+export interface TakenPhoto {
+  blob: Blob;
+  /** An object URL of `blob`, to draw it before it is uploaded. */
+  url: string;
+  width: number;
+  height: number;
+  anchors: Anchors;
+  /** Whether a pose was found; when not, the anchors are typical proportions. */
+  found: boolean;
+}
+
+/** Where the API said a base photo may be put. */
+export interface PhotoTarget {
+  key: string;
+  url: string;
+}
+
+export interface PhotoBaseStepProps {
+  /** Whether the background is cut out first, as the `photoCutout` flag says. */
+  cutout: boolean;
+  onTaken: (photo: TakenPhoto) => void;
+}
+
+export interface MarkerEditorProps {
+  photo: BodyPhoto;
+  onChange: (anchors: Anchors) => void;
+}
+
+/** One marker on a base photo: the line it moves, its height and its width, either or both. */
+export interface Marker {
+  name: MarkerName;
+  /** The anchor its height is; none for a line drawn only to show where its width is. */
+  y?: 'shoulderY' | 'waistY' | 'ankleY';
+  width?: 'shoulderWidth' | 'hipWidth' | 'feetWidth';
+  /** Where a line with no height of its own is drawn: this far below that anchor. */
+  below?: 'waistY' | 'ankleY';
+}
+
+export type MarkerName = 'shoulders' | 'waist' | 'hips' | 'ankles' | 'feet';
+
+/** Where a pointer was when it last moved a marker, in the page's pixels. */
+export interface DragPoint {
+  x: number;
+  y: number;
+}
+
 /** One landmark of a pose, as shares of the photo's width and height. */
 export interface PoseLandmark {
   x: number;

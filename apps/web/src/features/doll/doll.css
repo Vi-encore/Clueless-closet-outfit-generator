@@ -77,3 +77,35 @@
   --doll-plaid-band: rgb(59 42 77 / 3.5%);
   --doll-plaid-thread: rgb(59 42 77 / 6%);
 }
+
+/* The markers on a base photo: a line for each of the body's lines, a handle at its end. */
+.marker-editor {
+  background: white;
+  box-shadow: inset 0 0 0 1px gray;
+  touch-action: none;
+}
+
+.marker-line {
+  position: absolute;
+  height: 2px;
+  margin-top: -1px;
+  background: #7b2d8e;
+  pointer-events: none;
+}
+
+.marker-handle,
+.marker-handle:not(:disabled):hover,
+.marker-handle:not(:disabled):active {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  min-width: 0;
+  margin: -9px 0 0 -9px;
+  padding: 0;
+  border: 2px solid #7b2d8e;
+  border-radius: 50%;
+  background: white;
+  box-shadow: none;
+  cursor: grab;
+  touch-action: none;
+}

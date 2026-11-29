@@ -2,8 +2,15 @@ import { uk } from '../../shared/i18n/uk';
 import type { Item } from '../wardrobe';
 import { placed } from './auto-fit';
 import { BODY_LIMITS, type MeasurementKey } from '@closet/core';
-import { BACKDROPS, MANNEQUIN_HIDDEN, TYPICAL, type Backdrop } from './doll.constants';
-import type { Fitted, Frame, Placement } from './doll.interfaces';
+import {
+  BACKDROPS,
+  MANNEQUIN_HIDDEN,
+  MARKER_BELOW,
+  MARKER_GAP,
+  TYPICAL,
+  type Backdrop,
+} from './doll.constants';
+import type { Anchors, Fitted, Frame, Marker, Placement } from './doll.interfaces';
 import { MANNEQUIN } from './mannequin';
 
 export const nameOf = (item: Item) => item.name ?? uk.types[item.type];
@@ -142,4 +149,45 @@ export function typicalOf(measure: MeasurementKey, heightCm: number | null): num
 export function withinLimits(measure: MeasurementKey, value: number | null): boolean {
   const [min, max] = BODY_LIMITS[measure];
   return value === null || (Number.isInteger(value) && value >= min && value <= max);
+}
+
+const within = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
+
+/**
+ * The anchors with one marker moved: its height down by `down` and its width by twice
+ * `across`, since a handle at one end moves both. Heights stay in order from the shoulders
+ * down, a gap apart; widths stay on the photo.
+ */
+export function markerMoved(
+  anchors: Anchors,
+  marker: Marker,
+  across: number,
+  down: number,
+): Anchors {
+  const next = { ...anchors };
+
+  if (marker.y !== undefined) {
+    const value = anchors[marker.y] + down;
+    const [low, high] = {
+      shoulderY: [MARKER_GAP, anchors.waistY - MARKER_GAP],
+      waistY: [anchors.shoulderY + MARKER_GAP, anchors.ankleY - MARKER_GAP],
+      ankleY: [anchors.waistY + MARKER_GAP, 1 - MARKER_GAP],
+    }[marker.y] as [number, number];
+    next[marker.y] = within(value, low, high);
+  }
+
+  if (marker.width !== undefined) {
+    next[marker.width] = within(anchors[marker.width] + across * 2, MARKER_GAP, 1);
+  }
+
+  return next;
+}
+
+/** Where a marker's line is drawn, as a share of the photo's height. */
+export function markerHeight(anchors: Anchors, marker: Marker): number {
+  if (marker.y !== undefined) {
+    return anchors[marker.y];
+  }
+
+  return Math.min(1 - MARKER_GAP, anchors[marker.below ?? 'waistY'] + MARKER_BELOW);
 }

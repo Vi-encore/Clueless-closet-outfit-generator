@@ -1,10 +1,10 @@
-import type { ColorFamily } from '@closet/core';
+import { FLAG_DEFAULTS, type ColorFamily } from '@closet/core';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render as draw, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
 import { http, HttpResponse } from 'msw';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { aBodyProfile, anItem, anOutfit, signedIn } from '../../../test/api-fixtures';
 import { renderApp } from '../../../test/render-app';
 import { API, server } from '../../../test/server';
@@ -18,6 +18,10 @@ import { mannequinFrom } from './mannequin-from';
 import { uk } from '../../shared/i18n/uk';
 import { Doll } from './doll';
 import { DollFigure } from './doll-figure';
+import { takeBasePhoto } from './take-base-photo';
+
+// The cut-out and the pose model need a real browser; what they hand back is stated here.
+vi.mock('./take-base-photo', () => ({ takeBasePhoto: vi.fn() }));
 
 /** A doll on its own, with the cache it reads the person's base from. */
 const render = (ui: ReactElement) =>
@@ -430,5 +434,150 @@ describe('A picture wider than the doll', () => {
     expect(figure.style.paddingInline).toBe(DOLL_SIDE_ROOM);
     // The items are still placed in the doll's own frame, inside that room.
     expect(screen.getByRole('img', { name: 'Blouse' }).parentElement).not.toBe(figure);
+  });
+});
+
+const STANDING = {
+  shoulderY: 0.2,
+  shoulderWidth: 0.36,
+  waistY: 0.42,
+  hipWidth: 0.34,
+  ankleY: 0.88,
+  feetWidth: 0.3,
+};
+
+const UPLOAD = 'https://storage.test/upload/base';
+
+/**
+ * Signed in with `profile`, a base photo ready to be taken, and storage that takes it.
+ * What reaches the API and storage is kept in the answer.
+ */
+function readyForAPhoto(profile: BodyProfile) {
+  const sent = theBodyIs(profile);
+  const asked: string[] = [];
+  const stored: string[] = [];
+  vi.mocked(takeBasePhoto).mockResolvedValue({
+    blob: new Blob(['me, standing'], { type: 'image/webp' }),
+    url: 'blob:me',
+    width: 600,
+    height: 1400,
+    anchors: STANDING,
+    found: true,
+  });
+  server.use(
+    http.post(`${API}/body/photo-url`, () => {
+      asked.push('photo-url');
+      return HttpResponse.json({ key: 'body/me/base.webp', url: UPLOAD });
+    }),
+    http.put(UPLOAD, async ({ request }) => {
+      stored.push(await request.text());
+      return new HttpResponse(null, { status: 200 });
+    }),
+  );
+  return { sent, asked, stored };
+}
+
+const aPhoto = () => new File(['bytes'], 'me.jpg', { type: 'image/jpeg' });
+
+describe(`Requirement: A base photo is taken on "${uk.doll.title}"`, () => {
+  it('Scenario: Taken and saved', async () => {
+    const person = userEvent.setup();
+    const { sent, stored } = readyForAPhoto(aBodyProfile());
+    renderApp('/doll');
+
+    await person.click(await screen.findByRole('radio', { name: uk.doll.bases.photo }));
+    expect(screen.getByText(uk.doll.photoTips)).toBeInTheDocument();
+    await person.upload(screen.getByLabelText(uk.doll.gallery), aPhoto());
+    expect(await screen.findByRole('button', { name: uk.doll.markers.waist })).toBeInTheDocument();
+    await person.click(screen.getByRole('button', { name: uk.doll.save }));
+
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(stored).toEqual(['me, standing']);
+    expect(sent[0]).toMatchObject({
+      dollBase: 'photo',
+      photo: { key: 'body/me/base.webp', width: 600, height: 1400, anchors: STANDING },
+    });
+  });
+
+  it('Scenario: A marker moved', async () => {
+    const person = userEvent.setup();
+    const { sent } = readyForAPhoto(aBodyProfile());
+    renderApp('/doll');
+
+    await person.click(await screen.findByRole('radio', { name: uk.doll.bases.photo }));
+    await person.upload(screen.getByLabelText(uk.doll.gallery), aPhoto());
+    (await screen.findByRole('button', { name: uk.doll.markers.waist })).focus();
+    await person.keyboard('{ArrowDown}');
+    await person.click(screen.getByRole('button', { name: uk.doll.save }));
+
+    await waitFor(() => expect(sent).toHaveLength(1));
+    const saved = sent[0] as BodyProfile;
+    expect(saved.photo?.anchors.waistY).toBeGreaterThan(STANDING.waistY);
+  });
+
+  it('says so when no pose was found, and still offers the markers', async () => {
+    const person = userEvent.setup();
+    readyForAPhoto(aBodyProfile());
+    vi.mocked(takeBasePhoto).mockResolvedValue({
+      blob: new Blob(['me'], { type: 'image/webp' }),
+      url: 'blob:me',
+      width: 600,
+      height: 1400,
+      anchors: STANDING,
+      found: false,
+    });
+    renderApp('/doll');
+
+    await person.click(await screen.findByRole('radio', { name: uk.doll.bases.photo }));
+    await person.upload(screen.getByLabelText(uk.doll.gallery), aPhoto());
+
+    expect(await screen.findByText(uk.doll.noPose)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: uk.doll.markers.shoulders })).toBeInTheDocument();
+  });
+
+  it('does not save the photo base before there is a photo', async () => {
+    const person = userEvent.setup();
+    readyForAPhoto(aBodyProfile());
+    renderApp('/doll');
+
+    await person.click(await screen.findByRole('radio', { name: uk.doll.bases.photo }));
+
+    expect(screen.getByRole('button', { name: uk.doll.save })).toBeDisabled();
+  });
+
+  it('keeps a saved photo without sending it again, with its lines as moved', async () => {
+    const person = userEvent.setup();
+    const saved = {
+      key: 'body/me/saved.webp',
+      url: 'https://storage.test/saved.webp',
+      width: 600,
+      height: 1400,
+      anchors: STANDING,
+    };
+    const { sent, asked } = readyForAPhoto(aBodyProfile({ dollBase: 'photo', photo: saved }));
+    renderApp('/doll');
+
+    (await screen.findByRole('button', { name: uk.doll.markers.shoulders })).focus();
+    await person.keyboard('{ArrowRight}');
+    await person.click(screen.getByRole('button', { name: uk.doll.save }));
+
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(asked).toEqual([]);
+    const body = sent[0] as BodyProfile;
+    expect(body.photo?.key).toBe(saved.key);
+    expect(body.photo?.anchors.shoulderWidth).toBeGreaterThan(STANDING.shoulderWidth);
+  });
+
+  it('Scenario: The flag off', async () => {
+    theBodyIs(aBodyProfile());
+    server.use(
+      http.get(`${API}/flags`, () => HttpResponse.json({ ...FLAG_DEFAULTS, photoDollBase: false })),
+    );
+    renderApp('/doll');
+
+    expect(await screen.findByRole('radio', { name: uk.doll.bases.measured })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByRole('radio', { name: uk.doll.bases.photo })).not.toBeInTheDocument(),
+    );
   });
 });
