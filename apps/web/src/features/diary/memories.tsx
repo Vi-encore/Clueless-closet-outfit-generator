@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { uk } from '../../shared/i18n/uk';
-import { DollFigure } from '../outfits';
+import { DollFigure } from '../doll';
 import { memoriesQuery } from './diary.queries';
 
 /**

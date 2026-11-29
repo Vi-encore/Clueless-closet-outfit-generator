@@ -1,5 +1,5 @@
-import { uk } from '../../../shared/i18n/uk';
-import type { Item } from '../../wardrobe';
+import { uk } from '../../shared/i18n/uk';
+import type { Item } from '../wardrobe';
 import { autoFit } from './auto-fit';
 import { BACKDROPS, MANNEQUIN_HIDDEN, type Backdrop } from './doll.constants';
 import type { Fitted, Placement } from './doll.interfaces';

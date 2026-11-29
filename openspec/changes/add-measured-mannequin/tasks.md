@@ -2,7 +2,7 @@
 
 ## 1. The doll as a feature of its own
 
-- [ ] 1.1 Move `features/outfits/doll/` to `features/doll/` with its tests, rename `use-mannequin.ts` to `use-mannequin-shown.ts`, and import the doll from `../doll` in outfits and the diary. Verify `pnpm test`, the conventions and lint pass with no test changed but its imports
+- [x] 1.1 Move `features/outfits/doll/` to `features/doll/` with its tests, rename `use-mannequin.ts` to `use-mannequin-shown.ts`, and import the doll from `../doll` in outfits and the diary. Verify `pnpm test`, the conventions and lint pass with no test changed but its imports
 
 ## 2. The mannequin from measurements
 

@@ -1,9 +1,9 @@
-import { uk } from '../../../shared/i18n/uk';
+import { uk } from '../../shared/i18n/uk';
 import type { DollProps } from './doll.interfaces';
 import { MANNEQUIN } from './mannequin';
 import { BACKDROPS } from './doll.constants';
 import { backdropFor, fittedOf, nameOf, positioned } from './doll.utils';
-import { useMannequin } from './use-mannequin';
+import { useMannequinShown } from './use-mannequin-shown';
 
 /**
  * The mannequin with every item that has a cut-out and a place on it, and nothing around
@@ -14,7 +14,7 @@ export function DollFigure({ items }: DollProps) {
   const worn = fittedOf(items).sort((a, b) => a.placement.layer - b.placement.layer);
   // Chosen by what is on the doll only: an item beside it is shown on the window's grey.
   const backdrop = backdropFor(worn.map(({ item }) => item));
-  const [mannequin] = useMannequin();
+  const [mannequin] = useMannequinShown();
 
   return (
     <figure

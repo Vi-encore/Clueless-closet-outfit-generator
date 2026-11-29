@@ -2,8 +2,8 @@ import type { ColorFamily } from '@closet/core';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
-import { anItem } from '../../../../test/api-fixtures';
-import { uk } from '../../../shared/i18n/uk';
+import { anItem } from '../../../test/api-fixtures';
+import { uk } from '../../shared/i18n/uk';
 import { Doll } from './doll';
 import { DollFigure } from './doll-figure';
 

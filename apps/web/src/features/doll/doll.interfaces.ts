@@ -1,4 +1,4 @@
-import type { Item } from '../../wardrobe';
+import type { Item } from '../wardrobe';
 
 /**
  * Where a doll's body lines are, as fractions of its frame (0-1), so a doll looks the same

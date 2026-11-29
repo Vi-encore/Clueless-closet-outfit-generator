@@ -1,4 +1,4 @@
-import { Doll } from './doll/doll';
+import { Doll } from '../doll';
 import type { OutfitPanelProps } from './outfits.interfaces';
 import { OutfitReason } from './outfit-reason';
 import { OutfitActions } from './outfit-actions';

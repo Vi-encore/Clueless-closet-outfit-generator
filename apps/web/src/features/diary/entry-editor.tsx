@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type ChangeEvent } from 'react';
 import { uk } from '../../shared/i18n/uk';
 import { ErrorDialog } from '../../shared/ui/error-dialog';
-import { DollFigure } from '../outfits';
+import { DollFigure } from '../doll';
 import { PhotoPreview } from '../wardrobe';
 import { saveEntry } from './diary.api';
 import { NOTE_LIMIT, diaryKeys } from './diary.constants';

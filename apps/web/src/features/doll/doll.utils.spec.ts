@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { anItem } from '../../../../test/api-fixtures';
+import { anItem } from '../../../test/api-fixtures';
 import { backdropFor, contrast } from './doll.utils';
 
 const wearing = (...hexes: string[]) =>
