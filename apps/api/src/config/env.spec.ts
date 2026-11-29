@@ -1,3 +1,4 @@
+import { FLAG_DEFAULTS } from '@closet/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -195,11 +196,14 @@ describe('Requirement: A deployment switches flags in its settings', () => {
   }
 
   it('Scenario: Nothing set means the defaults', async () => {
-    expect(await flagsWith({})).toEqual({ photoCutout: true });
+    expect(await flagsWith({})).toEqual(FLAG_DEFAULTS);
   });
 
   it('Scenario: A flag is switched off', async () => {
-    expect(await flagsWith({ FEATURES_OFF: 'photoCutout' })).toEqual({ photoCutout: false });
+    expect(await flagsWith({ FEATURES_OFF: 'photoCutout' })).toEqual({
+      ...FLAG_DEFAULTS,
+      photoCutout: false,
+    });
   });
 
   it('Scenario: An unknown flag stops startup', async () => {

@@ -22,4 +22,4 @@ export interface UploadTarget {
 }
 
 /** The folders photographs are filed in: an item's, and a person's own in the diary. */
-export type PhotoFolder = 'items' | 'diary';
+export type PhotoFolder = 'items' | 'diary' | 'body';

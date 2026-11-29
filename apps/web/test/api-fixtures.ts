@@ -152,6 +152,7 @@ export function aBodyProfile(overrides: Partial<BodyProfile> = {}): BodyProfile 
     inseamCm: null,
     skinTone: null,
     dollBase: 'default',
+    photo: null,
     ...overrides,
   };
 }

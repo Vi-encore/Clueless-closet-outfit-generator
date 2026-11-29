@@ -50,7 +50,8 @@ export function DollEditor({ profile }: DollEditorProps) {
       >
         <fieldset>
           <legend>{uk.doll.base}</legend>
-          {DOLL_BASES.map((base) => (
+          {/* The photo base is offered once taking a base photo is on this screen. */}
+          {DOLL_BASES.filter((base) => base !== 'photo').map((base) => (
             <div key={base} className="field-row">
               <input
                 id={`${baseName}-${base}`}

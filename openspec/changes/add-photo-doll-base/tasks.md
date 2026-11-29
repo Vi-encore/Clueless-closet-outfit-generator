@@ -6,8 +6,8 @@
 
 ## 2. A photo base in core and the API
 
-- [ ] 2.1 Claude writes the rules of anchors and a photo base in `packages/core/src/body/body.test.ts`, and "A body profile can hold a base photo" in `apps/api/test/body.db-spec.ts`; verify they fail
-- [ ] 2.2 Add `anchorsSchema`, `photoBaseSchema`, the `photo` base and the flag in core. Add the migration, the `body` folder, `POST /body/photo-url`, and the photo in `PUT` and `GET /body` with the old file removed. Verify the group's tests and `test:db` pass
+- [x] 2.1 Claude writes the rules of anchors and a photo base in `packages/core/src/body/body.test.ts`, and "A body profile can hold a base photo" in `apps/api/test/body.db-spec.ts`; verify they fail
+- [x] 2.2 Add `anchorsSchema`, `photoBaseSchema`, the `photo` base and the flag in core. Add the migration, the `body` folder, `POST /body/photo-url`, and the photo in `PUT` and `GET /body` with the old file removed. Verify the group's tests and `test:db` pass
 
 ## 3. Finding the body's lines
 

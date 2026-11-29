@@ -329,6 +329,12 @@ model BodyProfile {
   skinTone   String?
   /// A `DOLL_BASES` code from core.
   dollBase   String  @default("default")
+  /// The person's full-length photo as a doll base: its key under `body/`, its size in
+  /// pixels, and the body's lines on it (`anchorsSchema` from core). All or none.
+  photoKey     String?
+  photoWidth   Int?
+  photoHeight  Int?
+  photoAnchors Json?
 
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
 }

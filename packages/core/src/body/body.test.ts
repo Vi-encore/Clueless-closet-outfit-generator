@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { BODY_LIMITS, DOLL_BASES, bodyProfileSchema } from './body.constants.js';
+import {
+  BODY_LIMITS,
+  DOLL_BASES,
+  anchorsSchema,
+  bodyProfileSchema,
+  photoBaseSchema,
+} from './body.constants.js';
 
 describe('bodyProfileSchema', () => {
   it('takes nothing at all as nothing entered, on the default base', () => {
@@ -43,8 +49,65 @@ describe('bodyProfileSchema', () => {
   });
 
   it('takes a base only from the vocabulary', () => {
-    expect(DOLL_BASES).toEqual(['default', 'measured']);
+    expect(DOLL_BASES).toEqual(['default', 'measured', 'photo']);
     expect(bodyProfileSchema.parse({ dollBase: 'measured' }).dollBase).toBe('measured');
-    expect(bodyProfileSchema.safeParse({ dollBase: 'photo' }).success).toBe(false);
+    expect(bodyProfileSchema.safeParse({ dollBase: 'avatar' }).success).toBe(false);
+  });
+});
+
+const standing = {
+  shoulderY: 0.2,
+  shoulderWidth: 0.36,
+  waistY: 0.42,
+  hipWidth: 0.34,
+  ankleY: 0.88,
+  feetWidth: 0.3,
+};
+
+const photo = { key: 'body/u/p.webp', width: 600, height: 1400, anchors: standing };
+
+describe('anchorsSchema', () => {
+  it('takes lines in order, every one a share of the frame', () => {
+    expect(anchorsSchema.parse(standing)).toEqual(standing);
+  });
+
+  it('refuses a waist above the shoulders, naming the waist', () => {
+    const upsideDown = anchorsSchema.safeParse({ ...standing, waistY: 0.1 });
+
+    expect(upsideDown.success).toBe(false);
+    expect(upsideDown.error?.issues[0]?.path).toEqual(['waistY']);
+  });
+
+  it('refuses ankles above the waist, and anything off the frame', () => {
+    expect(anchorsSchema.safeParse({ ...standing, ankleY: 0.3 }).success).toBe(false);
+    expect(anchorsSchema.safeParse({ ...standing, hipWidth: 1.2 }).success).toBe(false);
+    expect(anchorsSchema.safeParse({ ...standing, shoulderWidth: 0 }).success).toBe(false);
+  });
+});
+
+describe('photoBaseSchema', () => {
+  it('takes a key, a size in whole pixels, and anchors', () => {
+    expect(photoBaseSchema.parse(photo)).toEqual(photo);
+    expect(photoBaseSchema.safeParse({ ...photo, width: 0 }).success).toBe(false);
+    expect(photoBaseSchema.safeParse({ ...photo, height: 10.5 }).success).toBe(false);
+  });
+});
+
+describe('bodyProfileSchema with a photo', () => {
+  it('offers the photo base', () => {
+    expect(DOLL_BASES).toContain('photo');
+  });
+
+  it('takes the photo base with a photo, and none without, naming the base', () => {
+    expect(bodyProfileSchema.safeParse({ dollBase: 'photo', photo }).success).toBe(true);
+
+    const bare = bodyProfileSchema.safeParse({ dollBase: 'photo', photo: null });
+
+    expect(bare.success).toBe(false);
+    expect(bare.error?.issues[0]?.path).toEqual(['dollBase']);
+  });
+
+  it('keeps a photo on another base, ready to be chosen later', () => {
+    expect(bodyProfileSchema.safeParse({ dollBase: 'measured', photo }).success).toBe(true);
   });
 });

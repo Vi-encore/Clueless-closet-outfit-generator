@@ -1,4 +1,4 @@
-import type { DollBase, MeasurementKey } from '@closet/core';
+import type { AnchorsInput, DollBase, MeasurementKey } from '@closet/core';
 import type { Item } from '../wardrobe';
 
 /**
@@ -103,6 +103,17 @@ export interface BodyProfile {
   /** `#rrggbb`, or null for the neutral grey. */
   skinTone: string | null;
   dollBase: DollBase;
+  /** The base photo, or null when there is none. */
+  photo: BodyPhoto | null;
+}
+
+/** A base photo as the API answers it: the key to send back, a short-lived link. */
+export interface BodyPhoto {
+  key: string;
+  url: string;
+  width: number;
+  height: number;
+  anchors: AnchorsInput;
 }
 
 export interface MeasurementRowProps {

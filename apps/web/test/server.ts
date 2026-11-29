@@ -31,6 +31,7 @@ export const server = setupServer(
       inseamCm: null,
       skinTone: null,
       dollBase: 'default',
+      photo: null,
     }),
   ),
 );

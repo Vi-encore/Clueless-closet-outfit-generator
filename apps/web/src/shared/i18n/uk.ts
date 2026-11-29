@@ -514,6 +514,7 @@ export const uk = {
     bases: {
       default: 'Стандартна',
       measured: 'За мірками',
+      photo: 'Моє фото',
     } satisfies Record<DollBase, string>,
     measurements: 'Мірки',
     measures: {

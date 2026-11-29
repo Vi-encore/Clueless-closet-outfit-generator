@@ -10,6 +10,8 @@ import type { FlagName } from './flags.interfaces.js';
 export const FLAG_DEFAULTS = {
   /** Cutting a new item's background out in the browser, which downloads a model first. */
   photoCutout: true,
+  /** A doll base from the person's own photo, which downloads a pose model first. */
+  photoDollBase: true,
 } satisfies Record<string, boolean>;
 
 /** The flags' names, for checking a setting that lists some of them. */
