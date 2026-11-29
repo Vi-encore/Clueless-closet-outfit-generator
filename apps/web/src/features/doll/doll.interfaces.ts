@@ -1,4 +1,4 @@
-import type { MeasurementKey } from '@closet/core';
+import type { DollBase, MeasurementKey } from '@closet/core';
 import type { Item } from '../wardrobe';
 
 /**
@@ -52,6 +52,15 @@ export interface DollProps {
   items: readonly Item[];
 }
 
+export interface DollFigureProps extends DollProps {
+  /** The base to draw; the standard mannequin when not given. */
+  mannequin?: Mannequin;
+  /** The figure's fill, `#rrggbb`; the neutral grey when null or not given. */
+  skinTone?: string | null;
+  /** Draws the figure whatever the device chose; follows that choice when not given. */
+  showFigure?: boolean;
+}
+
 /** What a mannequin is made from: any of a body profile's measurements, in centimetres. */
 export type Measurements = Partial<Record<MeasurementKey, number | null>>;
 
@@ -65,4 +74,31 @@ export interface Point {
 export interface OutlineStep {
   to: Point;
   via?: Point;
+}
+
+/** A person's body profile, as `GET /body` answers it and `PUT /body` takes it. */
+export interface BodyProfile {
+  heightCm: number | null;
+  bustCm: number | null;
+  waistCm: number | null;
+  hipsCm: number | null;
+  shoulderCm: number | null;
+  inseamCm: number | null;
+  /** `#rrggbb`, or null for the neutral grey. */
+  skinTone: string | null;
+  dollBase: DollBase;
+}
+
+export interface MeasurementRowProps {
+  measure: MeasurementKey;
+  /** What is entered, or null for nothing. */
+  value: number | null;
+  /** Where the slider stands while nothing is entered. */
+  typical: number;
+  onChange: (value: number | null) => void;
+}
+
+export interface DollEditorProps {
+  /** The saved profile the draft starts from. */
+  profile: BodyProfile;
 }

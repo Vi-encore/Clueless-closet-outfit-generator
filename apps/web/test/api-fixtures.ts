@@ -5,6 +5,7 @@ import type { Relation } from '../src/features/friends/friends.interfaces';
 import type { Outfit } from '../src/features/outfits/outfits.interfaces';
 import type { DiaryEntry } from '../src/features/diary/diary.interfaces';
 import type { StatsSummary } from '../src/features/stats/stats.interfaces';
+import type { BodyProfile } from '../src/features/doll/doll.interfaces';
 import { API, server } from './server';
 
 const account = {
@@ -134,6 +135,21 @@ export function aStatsSummary(overrides: Partial<StatsSummary> = {}): StatsSumma
     mostWorn: [],
     costPerWear: [],
     unwornWithPrice: [],
+    ...overrides,
+  };
+}
+
+/** A body profile: nothing measured, on the standard mannequin, unless a test says otherwise. */
+export function aBodyProfile(overrides: Partial<BodyProfile> = {}): BodyProfile {
+  return {
+    heightCm: null,
+    bustCm: null,
+    waistCm: null,
+    hipsCm: null,
+    shoulderCm: null,
+    inseamCm: null,
+    skinTone: null,
+    dollBase: 'default',
     ...overrides,
   };
 }

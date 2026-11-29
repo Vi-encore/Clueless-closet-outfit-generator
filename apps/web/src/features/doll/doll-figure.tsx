@@ -1,5 +1,5 @@
 import { uk } from '../../shared/i18n/uk';
-import type { DollProps } from './doll.interfaces';
+import type { DollFigureProps } from './doll.interfaces';
 import { MANNEQUIN } from './mannequin';
 import { BACKDROPS } from './doll.constants';
 import { backdropFor, fittedOf, nameOf, positioned } from './doll.utils';
@@ -10,11 +10,17 @@ import { useMannequinShown } from './use-mannequin-shown';
  * it. It fills its container's width, so the same figure is a full doll on the outfit
  * screen and a small one in a calendar cell. Images load lazily: a month has many dolls.
  */
-export function DollFigure({ items }: DollProps) {
+export function DollFigure({
+  items,
+  mannequin = MANNEQUIN,
+  skinTone = null,
+  showFigure,
+}: DollFigureProps) {
   const worn = fittedOf(items).sort((a, b) => a.placement.layer - b.placement.layer);
   // Chosen by what is on the doll only: an item beside it is shown on the window's grey.
   const backdrop = backdropFor(worn.map(({ item }) => item));
-  const [mannequin] = useMannequinShown();
+  const [shown] = useMannequinShown();
+  const fill = skinTone === null ? undefined : { fill: skinTone };
 
   return (
     <figure
@@ -22,19 +28,27 @@ export function DollFigure({ items }: DollProps) {
       className="doll relative m-0 w-full"
       data-backdrop={backdrop}
       style={{
-        aspectRatio: `${MANNEQUIN.width} / ${MANNEQUIN.height}`,
+        aspectRatio: `${mannequin.width} / ${mannequin.height}`,
         background: BACKDROPS[backdrop],
       }}
     >
       {/* Left out, not hidden: items are placed in percent of the frame, not of the figure. */}
-      {mannequin && (
+      {(showFigure ?? shown) && (
         <svg
           className="absolute inset-0 h-full w-full"
-          viewBox={`0 0 ${MANNEQUIN.width} ${MANNEQUIN.height}`}
+          viewBox={`0 0 ${mannequin.width} ${mannequin.height}`}
           aria-hidden="true"
         >
-          <circle {...MANNEQUIN.head} className="fill-[silver] stroke-[gray] stroke-[0.5]" />
-          <path d={MANNEQUIN.body} className="fill-[silver] stroke-[gray] stroke-[0.5]" />
+          <circle
+            {...mannequin.head}
+            className="fill-[silver] stroke-[gray] stroke-[0.5]"
+            style={fill}
+          />
+          <path
+            d={mannequin.body}
+            className="fill-[silver] stroke-[gray] stroke-[0.5]"
+            style={fill}
+          />
         </svg>
       )}
       {worn.map(({ item, src, placement }) => (

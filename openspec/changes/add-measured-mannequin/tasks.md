@@ -11,8 +11,8 @@
 
 ## 3. "Моя лялька"
 
-- [ ] 3.1 Claude writes "«Моя лялька» is reached from the desktop", "Measurements change the preview as they are entered" and "The profile is saved" in `features/doll/doll.spec.tsx`; verify they fail
-- [ ] 3.2 Add the profile's api and queries, `MeasurementRow` and the screen, the `/doll` route, the shortcut and the words. Verify the group's tests and `pnpm test` pass, and the author enters their measurements on a phone
+- [x] 3.1 Claude writes "«Моя лялька» is reached from the desktop", "Measurements change the preview as they are entered" and "The profile is saved" in `features/doll/doll.spec.tsx`; verify they fail
+- [x] 3.2 Add the profile's api and queries, `MeasurementRow` and the screen, the `/doll` route, the shortcut and the words. Verify the group's tests and `pnpm test` pass, and the author enters their measurements on a phone
 
 ## 4. Every doll on the chosen base
 

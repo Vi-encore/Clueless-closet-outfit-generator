@@ -101,7 +101,7 @@ The constants (`TYPICAL`, `LINES`, `FRONT`, `FIGURE`) go in `doll.constants.ts`.
   An empty field shows the slider at the default, dimmed, and the number empty.
 - **Skin tone:** a radio group of five swatches (light to dark) and "Сірий", which is null.
 - **Base:** two radios, "Стандартна" and "За мірками".
-- **The preview:** `DollFigure` drawn with `mannequinFrom(draft)` while the measured base is chosen, and with the standard mannequin otherwise. It wears the last generated outfit if there is one in the cache, else stands bare.
+- **The preview:** `DollFigure` drawn bare with `mannequinFrom(draft)` while the measured base is chosen, and with the standard mannequin otherwise, in the draft's skin tone. On a phone it is a band kept at the top while the sliders below it scroll. It wears no outfit: that would have the doll read the outfits' cache, and the doll imports no other feature.
 - **"Зберегти"** is a `useMutation`: `saveBody(draft)`, then `setQueryData(bodyKeys.mine(), answer)`, so every doll changes at once. It is disabled while any number is outside its limits (`bodyProfileSchema.safeParse(draft)`).
 
 ### Docs to read

@@ -1,8 +1,12 @@
 import type { ColorFamily } from '@closet/core';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it } from 'vitest';
-import { anItem } from '../../../test/api-fixtures';
+import { aBodyProfile, anItem, signedIn } from '../../../test/api-fixtures';
+import { renderApp } from '../../../test/render-app';
+import { API, server } from '../../../test/server';
+import type { BodyProfile } from './doll.interfaces';
 import { uk } from '../../shared/i18n/uk';
 import { Doll } from './doll';
 import { DollFigure } from './doll-figure';
@@ -184,5 +188,142 @@ describe('Requirement: The mannequin can be hidden', () => {
     await person.click(checkbox);
 
     expect(mannequin()).not.toBeNull();
+  });
+});
+
+/** Signed in, with `profile` saved; what the screen sends is kept in the answer. */
+function theBodyIs(profile: BodyProfile) {
+  const sent: unknown[] = [];
+  signedIn();
+  server.use(
+    http.get(`${API}/body`, () => HttpResponse.json(profile)),
+    http.put(`${API}/body`, async ({ request }) => {
+      const body = await request.json();
+      sent.push(body);
+      return HttpResponse.json(body);
+    }),
+  );
+  return sent;
+}
+
+const myDoll = () => screen.findByRole('region', { name: uk.doll.title });
+
+/** The outline the preview draws. */
+const outline = async () => {
+  const figure = await within(await myDoll()).findByRole('figure', { name: uk.outfits.doll });
+  return figure.querySelector('path')?.getAttribute('d');
+};
+
+const number = (key: keyof typeof uk.doll.measures) =>
+  screen.findByRole('spinbutton', { name: uk.doll.measures[key] });
+
+describe(`Requirement: "${uk.doll.title}" is reached from the desktop`, () => {
+  it('Scenario: The shortcut', async () => {
+    const person = userEvent.setup();
+    theBodyIs(aBodyProfile({ heightCm: 170 }));
+    renderApp('/');
+
+    await person.click(await screen.findByRole('link', { name: uk.doll.title }));
+
+    expect(await myDoll()).toBeInTheDocument();
+    await waitFor(async () => expect(await number('heightCm')).toHaveValue(170));
+  });
+
+  it('Scenario: Back to the desktop', async () => {
+    const person = userEvent.setup();
+    theBodyIs(aBodyProfile());
+    renderApp('/doll');
+
+    await person.click(await screen.findByRole('button', { name: uk.window.back }));
+
+    expect(await screen.findByRole('region', { name: uk.desktop.title })).toBeInTheDocument();
+  });
+});
+
+describe('Requirement: Measurements change the preview as they are entered', () => {
+  it('Scenario: The preview follows the slider', async () => {
+    const sent = theBodyIs(aBodyProfile({ dollBase: 'measured', hipsCm: 98 }));
+    renderApp('/doll');
+    await waitFor(async () => expect(await number('hipsCm')).toHaveValue(98));
+    const before = await outline();
+
+    fireEvent.change(screen.getByRole('slider', { name: uk.doll.measures.hipsCm }), {
+      target: { value: '130' },
+    });
+
+    expect(await number('hipsCm')).toHaveValue(130);
+    expect(await outline()).not.toBe(before);
+    expect(sent).toEqual([]);
+  });
+
+  it('Scenario: A measurement left empty', async () => {
+    const person = userEvent.setup();
+    theBodyIs(aBodyProfile({ hipsCm: 98 }));
+    renderApp('/doll');
+    await waitFor(async () => expect(await number('hipsCm')).toHaveValue(98));
+
+    await person.click(
+      screen.getByRole('button', { name: uk.doll.clear(uk.doll.measures.hipsCm) }),
+    );
+
+    expect(await number('hipsCm')).toHaveValue(null);
+  });
+
+  it('Scenario: A number past its limit is not taken', async () => {
+    const person = userEvent.setup();
+    theBodyIs(aBodyProfile());
+    renderApp('/doll');
+
+    await person.type(await number('heightCm'), '300');
+
+    expect(screen.getByRole('button', { name: uk.doll.save })).toBeDisabled();
+    expect(await number('heightCm')).toBeInvalid();
+
+    await person.clear(await number('heightCm'));
+    await person.type(await number('heightCm'), '170');
+
+    expect(screen.getByRole('button', { name: uk.doll.save })).toBeEnabled();
+  });
+});
+
+describe('Requirement: The profile is saved', () => {
+  it('Scenario: Saved', async () => {
+    const person = userEvent.setup();
+    const sent = theBodyIs(aBodyProfile());
+    renderApp('/doll');
+
+    await person.type(await number('heightCm'), '168');
+    await person.type(await number('hipsCm'), '98');
+    await person.click(screen.getByRole('radio', { name: uk.doll.bases.measured }));
+    await person.click(screen.getByRole('button', { name: uk.doll.save }));
+
+    await waitFor(() =>
+      expect(sent).toEqual([aBodyProfile({ heightCm: 168, hipsCm: 98, dollBase: 'measured' })]),
+    );
+    expect(await screen.findByText(uk.doll.saved)).toBeInTheDocument();
+  });
+
+  it('Scenario: A skin tone is saved with it', async () => {
+    const person = userEvent.setup();
+    const sent = theBodyIs(aBodyProfile());
+    renderApp('/doll');
+
+    await person.click(await screen.findByRole('radio', { name: uk.doll.tones.medium }));
+    await person.click(screen.getByRole('button', { name: uk.doll.save }));
+
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]).toMatchObject({ skinTone: expect.stringMatching(/^#[0-9a-f]{6}$/) });
+  });
+
+  it('Scenario: A failed save', async () => {
+    const person = userEvent.setup();
+    theBodyIs(aBodyProfile());
+    server.use(http.put(`${API}/body`, () => HttpResponse.json({}, { status: 500 })));
+    renderApp('/doll');
+
+    await person.click(await screen.findByRole('button', { name: uk.doll.save }));
+
+    const dialog = await screen.findByRole('alertdialog');
+    expect(within(dialog).getByText(uk.doll.saveFailed)).toBeInTheDocument();
   });
 });

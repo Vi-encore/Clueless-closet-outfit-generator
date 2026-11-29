@@ -18,7 +18,7 @@
   - a slider and a number for each measurement, stopping at core's `BODY_LIMITS`;
   - a choice of skin tone from a few, or the neutral grey;
   - the choice between the standard mannequin and the measured one;
-  - a preview that changes as the sliders move, with an outfit on it when there is one;
+  - a preview that changes as the sliders move;
   - "Зберегти", which sends `PUT /body`.
 - **Every doll uses the person's base:** the outfit screen, the diary's calendar and day, and the memories. Items stand on the measured mannequin by its anchors, so a wider hip line gives a wider bottom with no fitting again.
 - **The doll becomes a feature of its own,** `features/doll`. It holds the figure, the mannequins, the profile query and the screen, and the outfits and the diary use it from there.

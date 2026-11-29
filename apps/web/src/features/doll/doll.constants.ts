@@ -1,3 +1,6 @@
+import { BODY_LIMITS, type MeasurementKey } from '@closet/core';
+import { uk } from '../../shared/i18n/uk';
+
 /**
  * How much wider than the body line each kind of item is drawn: sleeves stick out past the
  * shoulders, trousers lie flat wider than hips. Tuned by eye on real cut-outs.
@@ -68,3 +71,23 @@ export const FIGURE = {
   headShare: 0.06,
   maxWidth: 0.9,
 } as const;
+
+export const bodyKeys = {
+  all: ['body'] as const,
+  mine: () => [...bodyKeys.all, 'mine'] as const,
+};
+
+/** The measurements, in the order the screen asks for them. */
+export const MEASUREMENTS = Object.keys(BODY_LIMITS) as MeasurementKey[];
+
+/** Skin tones to choose from, lightest first; none chosen is the mannequin's grey. */
+export const SKIN_TONES = {
+  porcelain: '#f6e0d2',
+  light: '#e9c3a2',
+  medium: '#c99466',
+  tan: '#9c6640',
+  deep: '#5e3a26',
+} as const satisfies Record<keyof typeof uk.doll.tones, string>;
+
+/** The skin tones as a list, for drawing their choices in order. */
+export const SKIN_TONE_LIST = Object.entries(SKIN_TONES) as [keyof typeof SKIN_TONES, string][];

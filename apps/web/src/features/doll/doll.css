@@ -1,0 +1,60 @@
+/* The doll screen: a measurement per row, its slider taking what room is left. */
+.measurement-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.measurement-row > label {
+  grid-column: 1 / -1;
+}
+
+.measurement-row input[type='range'] {
+  width: 100%;
+  min-width: 0;
+}
+
+.measurement-row input[type='range'][data-empty='true'] {
+  opacity: 0.45;
+}
+
+.measurement-number {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.measurement-number input {
+  width: 4rem;
+}
+
+.measurement-number button {
+  min-width: 0;
+  padding: 0 8px;
+}
+
+.measurement-hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #a00;
+}
+
+.skin-tones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+
+.skin-tones legend {
+  width: 100%;
+}
+
+.skin-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 4px;
+  vertical-align: middle;
+  border: 1px solid gray;
+}
