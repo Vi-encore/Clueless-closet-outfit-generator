@@ -22,7 +22,7 @@
 
 ## 5. Docs
 
-- [ ] 5.1 Write body marks as built into `docs/try-on.md`, `bodyMarks` into `docs/data-model.md`, and tick the box in step 14 of `docs/roadmap.md`; verify `openspec validate --all` passes
+- [x] 5.1 Write body marks as built into `docs/try-on.md`, `bodyMarks` into `docs/data-model.md`, and tick the box in step 14 of `docs/roadmap.md`; verify `openspec validate --all` passes
 
 ## Workflow follow-up
 

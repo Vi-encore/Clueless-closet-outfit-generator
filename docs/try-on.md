@@ -33,10 +33,12 @@ Cut-out item photos are layered onto a silhouette / mannequin — like on Cher's
 
    Limits: shifts −1…1, scale 0.4…4, tilt −45…45°. Scale goes as high as 4 for a photo whose sleeves are spread wide, which leaves the body a small part of the picture.
 
-   **Later: marking the item's body.** Size is still taken from the whole picture, sleeves included. Two vertical marks on the fitting screen, set on the edges of the item's body, would let auto-fit size it by the body alone, so a top photographed with its sleeves spread sits right without a large scale. The sleeves would still be drawn spread.
+   **Marking the item's body (`add-item-body-marks`).** Auto-fit takes the width from the whole picture, sleeves included, so a top photographed with its sleeves spread comes out with a narrow body. The fitting screen therefore also shows the cut-out with two vertical lines and a slider for each, set on the edges of the item's body. They are kept in `Item.bodyMarks = { left, right }`, as shares of the picture's width, at least 0.1 apart, and cleared by a new cut-out, like the fit.
+
+   An item with marks is sized so that its body is as wide as its line × the body allowance (`BODY_FIT`: top and one-piece 1.1, outerwear 1.2, bottom 1 of the hips), and the middle of its body, not of its picture, is on the doll's centre. The sleeves fall where they lie on the photo. The fit applies on top and sizes about that same centre, so the body stays where it was put. Shoes have no marks.
 5. **Layers (bottom to top):** silhouette → bottom → top → outerwear → shoes → accessories. A "tuck in" toggle puts the bottom over the top.
 6. **Rendering:**
-   - display — `<img>` layers with CSS `transform` in a container with the silhouette's aspect ratio (easy to animate);
+   - display — `<img>` layers with CSS `transform` in a container with the silhouette's aspect ratio (easy to animate). The backdrop around it has 12% of its width of room on each side (`DOLL_SIDE_ROOM`) for sleeves spread out, cuts whatever reaches past, and carries a faint plaid, so a screenshot of a doll looks finished. The layers keep their own width (`max-w-none`) where it is wider than the frame;
    - fitting editor — `react-konva` (ready-made scale and rotation handles);
    - saving an outfit as a picture — the same layers in a `<canvas>` → `toBlob()`.
 7. **Photo tip:** items laid out on the floor, shot from above, straight, fully in frame — like in the inspiration video. Sleeves along the body and trouser legs together: the doll sizes an item by its whole picture, so spread sleeves make it small. The photo step of a new item says so.

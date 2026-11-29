@@ -101,6 +101,7 @@ The database stores codes (`blouse`, `viscose`); the Ukrainian labels live in th
 | Field | Values | Who |
 |---|---|---|
 | `photoOriginalKey`, `photoCutoutKey` | File keys in storage | auto |
+| `bodyMarks` | Where the item's body starts and ends across its cut-out, or null when not marked: `{ left, right }`, shares of the picture's width, 0…1, at least 0.1 apart. Auto-fit then sizes and centres the item by its body, not its sleeves; cleared by a new cut-out | manual (fitting screen) |
 | `dollFit` | Position on the 2D doll set by hand, or null for auto-fit: `{ x, y, scale, rotation }`. `x`, `y` are shifts in widths of the line the item hangs from (shoulders, hips or feet), −1…1; `scale` multiplies the auto-fit width, 0.4…4; `rotation` is a tilt in degrees, −45…45. Relative to the base, so it works with any base; cleared by a new cut-out (see [try-on.md](try-on.md#stage-0-2d-doll)) | manual (fitting screen) |
 
 ### State and bookkeeping
