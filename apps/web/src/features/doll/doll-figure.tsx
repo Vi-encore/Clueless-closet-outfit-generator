@@ -1,8 +1,8 @@
 import { uk } from '../../shared/i18n/uk';
 import type { DollFigureProps } from './doll.interfaces';
-import { MANNEQUIN } from './mannequin';
 import { BACKDROPS } from './doll.constants';
 import { backdropFor, fittedOf, nameOf, positioned } from './doll.utils';
+import { useBase } from './use-base';
 import { useMannequinShown } from './use-mannequin-shown';
 
 /**
@@ -12,11 +12,16 @@ import { useMannequinShown } from './use-mannequin-shown';
  */
 export function DollFigure({
   items,
-  mannequin = MANNEQUIN,
-  skinTone = null,
+  mannequin: given,
+  skinTone: givenTone,
   showFigure,
 }: DollFigureProps) {
-  const worn = fittedOf(items).sort((a, b) => a.placement.layer - b.placement.layer);
+  const base = useBase();
+  const mannequin = given ?? base.mannequin;
+  const skinTone = givenTone === undefined ? base.skinTone : givenTone;
+  const worn = fittedOf(items, mannequin.anchors).sort(
+    (a, b) => a.placement.layer - b.placement.layer,
+  );
   // Chosen by what is on the doll only: an item beside it is shown on the window's grey.
   const backdrop = backdropFor(worn.map(({ item }) => item));
   const [shown] = useMannequinShown();

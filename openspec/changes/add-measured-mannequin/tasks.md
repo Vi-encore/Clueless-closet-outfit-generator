@@ -16,8 +16,8 @@
 
 ## 4. Every doll on the chosen base
 
-- [ ] 4.1 Claude writes "Every doll stands on the chosen base" in `doll.spec.tsx`, and adds a default `GET /body` answer to the test server; verify it fails
-- [ ] 4.2 Add `useBase`, and draw `DollFigure` and `fittedOf` from it, with the skin tone. Verify the group's tests and `pnpm test` pass, and the author sees an outfit on their mannequin
+- [x] 4.1 Claude writes "Every doll stands on the chosen base" in `doll.spec.tsx`, and adds a default `GET /body` answer to the test server; verify it fails
+- [x] 4.2 Add `useBase`, and draw `DollFigure` and `fittedOf` from it, with the skin tone. Verify the group's tests and `pnpm test` pass, and the author sees an outfit on their mannequin
 
 ## 5. Docs
 

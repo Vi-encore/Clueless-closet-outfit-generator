@@ -62,7 +62,7 @@ The client SHALL save the measurements, the skin tone and the base with `PUT /bo
 - **THEN** a dialog says it failed
 
 ### Requirement: Every doll stands on the chosen base
-The client SHALL draw every doll, on the outfit screen, in the diary and in the memories, on the measured mannequin when the person's base is `measured` and on the standard one otherwise, placing items by that mannequin's anchors.
+The client SHALL draw every doll, on the outfit screen, in the diary and in the memories, on the measured mannequin when the person's base is `measured` and on the standard one otherwise, placing items by that mannequin's anchors, and SHALL fill the figure with the person's skin tone when one is chosen.
 
 #### Scenario: The outfit on the measured mannequin
 - **GIVEN** a saved profile on the measured base with hips of 110
@@ -74,3 +74,8 @@ The client SHALL draw every doll, on the outfit screen, in the diary and in the 
 - **GIVEN** a person with no profile
 - **WHEN** an outfit is shown
 - **THEN** its doll is the standard mannequin
+
+#### Scenario: The skin tone
+- **GIVEN** a saved profile with a skin tone
+- **WHEN** an outfit is shown
+- **THEN** its doll's figure is filled with that tone

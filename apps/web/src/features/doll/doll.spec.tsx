@@ -1,15 +1,30 @@
 import type { ColorFamily } from '@closet/core';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render as draw, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { ReactElement } from 'react';
 import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it } from 'vitest';
-import { aBodyProfile, anItem, signedIn } from '../../../test/api-fixtures';
+import { aBodyProfile, anItem, anOutfit, signedIn } from '../../../test/api-fixtures';
 import { renderApp } from '../../../test/render-app';
 import { API, server } from '../../../test/server';
+import { createQueryClient } from '../../shared/api/query-client';
+import { autoFit } from './auto-fit';
 import type { BodyProfile } from './doll.interfaces';
+import { positioned } from './doll.utils';
+import { MANNEQUIN } from './mannequin';
+import { mannequinFrom } from './mannequin-from';
 import { uk } from '../../shared/i18n/uk';
 import { Doll } from './doll';
 import { DollFigure } from './doll-figure';
+
+/** A doll on its own, with the cache it reads the person's base from. */
+const render = (ui: ReactElement) =>
+  draw(ui, {
+    wrapper: ({ children }) => (
+      <QueryClientProvider client={createQueryClient()}>{children}</QueryClientProvider>
+    ),
+  });
 
 const coat = anItem({
   id: 'coat',
@@ -325,5 +340,63 @@ describe('Requirement: The profile is saved', () => {
 
     const dialog = await screen.findByRole('alertdialog');
     expect(within(dialog).getByText(uk.doll.saveFailed)).toBeInTheDocument();
+  });
+});
+
+/** Signed in, with `profile` saved, looking at an outfit of a blouse and jeans. */
+async function anOutfitOn(profile: BodyProfile) {
+  signedIn();
+  const outfit = anOutfit({ id: 'outfit-1', items: [blouse, jeans] });
+  server.use(
+    http.get(`${API}/body`, () => HttpResponse.json(profile)),
+    http.get(`${API}/outfits/${outfit.id}`, () => HttpResponse.json(outfit)),
+  );
+  renderApp(`/outfits/${outfit.id}`);
+  return screen.findByRole('figure', { name: uk.outfits.doll });
+}
+
+/** Where an image stands, as its style says. */
+const standing = (image: HTMLElement) => ({
+  left: image.style.left,
+  top: image.style.top,
+  width: image.style.width,
+});
+
+describe('Requirement: Every doll stands on the chosen base', () => {
+  it('Scenario: The outfit on the measured mannequin', async () => {
+    const profile = aBodyProfile({ dollBase: 'measured', hipsCm: 110 });
+    const measured = mannequinFrom(profile);
+    const figure = await anOutfitOn(profile);
+
+    await waitFor(() =>
+      expect(figure.querySelector('path')?.getAttribute('d')).toBe(measured.body),
+    );
+    const bottom = autoFit('bottom', measured.anchors);
+    if (bottom === null) {
+      throw new Error('a bottom has a place');
+    }
+    const { left, top, width } = positioned(bottom);
+    expect(standing(within(figure).getByRole('img', { name: 'Jeans' }))).toEqual({
+      left,
+      top,
+      width,
+    });
+  });
+
+  it('Scenario: The standard mannequin by default', async () => {
+    const figure = await anOutfitOn(aBodyProfile({ hipsCm: 110 }));
+
+    // Measurements alone change nothing: the standard base is still the chosen one.
+    await waitFor(() =>
+      expect(figure.querySelector('path')?.getAttribute('d')).toBe(MANNEQUIN.body),
+    );
+  });
+
+  it('Scenario: The skin tone', async () => {
+    const figure = await anOutfitOn(aBodyProfile({ skinTone: '#c99466' }));
+
+    await waitFor(() =>
+      expect(figure.querySelector('path')?.style.fill).toBe('rgb(201, 148, 102)'),
+    );
   });
 });

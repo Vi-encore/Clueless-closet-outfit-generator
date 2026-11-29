@@ -53,9 +53,9 @@ export interface DollProps {
 }
 
 export interface DollFigureProps extends DollProps {
-  /** The base to draw; the standard mannequin when not given. */
+  /** The base to draw; the person's own when not given. */
   mannequin?: Mannequin;
-  /** The figure's fill, `#rrggbb`; the neutral grey when null or not given. */
+  /** The figure's fill, `#rrggbb`, or null for grey; the person's own when not given. */
   skinTone?: string | null;
   /** Draws the figure whatever the device chose; follows that choice when not given. */
   showFigure?: boolean;
@@ -101,4 +101,10 @@ export interface MeasurementRowProps {
 export interface DollEditorProps {
   /** The saved profile the draft starts from. */
   profile: BodyProfile;
+}
+
+/** What a doll stands on: its mannequin, and the fill of its figure (null for grey). */
+export interface Base {
+  mannequin: Mannequin;
+  skinTone: string | null;
 }
