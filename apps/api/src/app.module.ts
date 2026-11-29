@@ -2,6 +2,7 @@ import { Module, StandardSchemaValidationPipe } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_PIPE } from '@nestjs/core';
 import { AuthModule } from './auth/auth.module.js';
+import { BodyModule } from './body/body.module.js';
 import { ChatModule } from './chat/chat.module.js';
 import { ClockModule } from './clock/clock.module.js';
 import { DiaryModule } from './diary/diary.module.js';
@@ -29,6 +30,7 @@ import { validationException } from './validation/validation-exception.js';
     // before an argon2 verification is spent on it.
     ThrottlingModule,
     AuthModule,
+    BodyModule,
     ChatModule,
     DiaryModule,
     FlagsModule,
