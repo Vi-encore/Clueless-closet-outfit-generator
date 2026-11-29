@@ -10,6 +10,7 @@ import { type PageQuery } from '../pagination.constants.js';
 import { UsersService } from '../users/users.service.js';
 import { validationException } from '../validation/validation-exception.js';
 import { fitOf } from './fit-of.js';
+import { marksOf } from './marks-of.js';
 import { tagsOf } from './tags-of.js';
 import type { CreateItemRequest } from './requests/create-item.request.js';
 import type { ListItemsQuery } from './requests/list-items.query.js';
@@ -62,7 +63,13 @@ export class ItemsService {
       item.photoCutoutKey ? this.storage.viewUrl(item.photoCutoutKey) : null,
     ]);
 
-    return { ...item, dollFit: fitOf(item.dollFit), photoUrl, cutoutUrl };
+    return {
+      ...item,
+      dollFit: fitOf(item.dollFit),
+      bodyMarks: marksOf(item.bodyMarks),
+      photoUrl,
+      cutoutUrl,
+    };
   }
 
   /**
@@ -182,15 +189,22 @@ export class ItemsService {
     }
 
     // `patch` holds only the keys that were sent, so everything else is left alone. A fit
-    // made for one picture is wrong for another, so a new cut-out clears it unless the
-    // same patch sets one; JSON null is written as the database's null.
-    const { dollFit, ...tags } = patch;
+    // and body marks are made for one picture and are wrong for another, so a new cut-out
+    // clears each unless the same patch sets it; JSON null is written as the database's.
+    const { dollFit, bodyMarks, ...tags } = patch;
     const newCutout =
       patch.photoCutoutKey !== undefined && patch.photoCutoutKey !== stored.photoCutoutKey;
-    const fit = dollFit === undefined && newCutout ? null : dollFit;
+    const forPicture = <T>(sent: T | null | undefined) =>
+      sent === undefined && newCutout ? null : sent;
+    const json = <T>(value: T | null | undefined) =>
+      value === undefined ? undefined : (value ?? Prisma.DbNull);
     const updated = await this.prisma.item.update({
       where: { id },
-      data: { ...tags, ...(fit === undefined ? {} : { dollFit: fit ?? Prisma.DbNull }) },
+      data: {
+        ...tags,
+        dollFit: json(forPicture(dollFit)),
+        bodyMarks: json(forPicture(bodyMarks)),
+      },
     });
 
     if (stored.photoOriginalKey && stored.photoOriginalKey !== updated.photoOriginalKey) {

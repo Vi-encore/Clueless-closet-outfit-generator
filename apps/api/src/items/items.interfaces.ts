@@ -1,4 +1,4 @@
-import type { DollFit } from '@closet/core';
+import type { BodyMarks, DollFit } from '@closet/core';
 import type { Item } from '../generated/prisma/client.js';
 
 /**
@@ -8,7 +8,9 @@ import type { Item } from '../generated/prisma/client.js';
  * a browser render `<img src>` with no token anywhere - and what makes it safe
  * to put in a list, since one that leaks stops working in minutes.
  */
-export interface ItemView extends Omit<Item, 'dollFit'> {
+export interface ItemView extends Omit<Item, 'dollFit' | 'bodyMarks'> {
+  /** Where its body starts and ends across its cut-out, or null when not marked. */
+  bodyMarks: BodyMarks | null;
   /** Where the owner fitted it on the doll by hand, or null for auto-fit. */
   dollFit: DollFit | null;
   photoUrl: string | null;

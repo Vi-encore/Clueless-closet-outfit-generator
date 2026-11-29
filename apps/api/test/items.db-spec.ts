@@ -736,3 +736,79 @@ describe('Requirement: An item keeps its fit on the doll', () => {
     expect((await getItem(cher, created.body.id)).body.dollFit).toBeNull();
   });
 });
+
+describe('Requirement: An item keeps the marks of its body', () => {
+  const marks = { left: 0.3, right: 0.7 };
+  const fit = { x: 0.1, y: 0, scale: 1.2, rotation: 0 };
+
+  it('Scenario: Marks are kept', async () => {
+    const cher = await register('cher');
+    const created = await postItem(cher, blouse);
+    expect(created.body.bodyMarks).toBeNull();
+
+    const response = await patchItem(cher, created.body.id, { bodyMarks: marks });
+
+    expect(response.status).toBe(200);
+    expect(response.body.bodyMarks).toEqual(marks);
+    expect((await getItem(cher, created.body.id)).body.bodyMarks).toEqual(marks);
+  });
+
+  it('keeps the marks and the fit apart: clearing one leaves the other', async () => {
+    const cher = await register('cher');
+    const created = await postItem(cher, blouse);
+    await patchItem(cher, created.body.id, { bodyMarks: marks, dollFit: fit });
+
+    const response = await patchItem(cher, created.body.id, { dollFit: null });
+
+    expect(response.body.dollFit).toBeNull();
+    expect(response.body.bodyMarks).toEqual(marks);
+  });
+
+  it('Scenario: Marks the wrong way round', async () => {
+    const cher = await register('cher');
+    const created = await postItem(cher, blouse);
+    await patchItem(cher, created.body.id, { bodyMarks: marks });
+
+    const response = await patchItem(cher, created.body.id, {
+      bodyMarks: { left: 0.6, right: 0.4 },
+    });
+
+    expect(response.status).toBe(400);
+    expect(errorPaths(response.body)).toContain('bodyMarks.right');
+    expect((await getItem(cher, created.body.id)).body.bodyMarks).toEqual(marks);
+  });
+
+  it('Scenario: Marks cleared', async () => {
+    const cher = await register('cher');
+    const created = await postItem(cher, blouse);
+    await patchItem(cher, created.body.id, { bodyMarks: marks });
+
+    const response = await patchItem(cher, created.body.id, { bodyMarks: null });
+
+    expect(response.body.bodyMarks).toBeNull();
+  });
+
+  it('Scenario: A new cut-out', async () => {
+    const cher = await register('cher');
+    const created = await postItem(cher, {
+      ...blouse,
+      photoCutoutKey: `items/${cher.id}/${randomUUID()}.webp`,
+    });
+    await patchItem(cher, created.body.id, { bodyMarks: marks, dollFit: fit });
+
+    const response = await patchItem(cher, created.body.id, {
+      photoCutoutKey: `items/${cher.id}/${randomUUID()}.webp`,
+    });
+
+    expect(response.body.bodyMarks).toBeNull();
+    expect(response.body.dollFit).toBeNull();
+  });
+
+  it('answers malformed stored marks as none', async () => {
+    const cher = await register('cher');
+    const created = await postItem(cher, blouse);
+    await prisma.$executeRaw`UPDATE "Item" SET "bodyMarks" = '{"left": 0.9, "right": 0.1}'::jsonb WHERE id = ${created.body.id}::uuid`;
+
+    expect((await getItem(cher, created.body.id)).body.bodyMarks).toBeNull();
+  });
+});

@@ -7,8 +7,8 @@
 
 ## 2. The API keeps them
 
-- [ ] 2.1 Claude writes "An item keeps the marks of its body" in `apps/api/test/items.db-spec.ts`; verify it fails
-- [ ] 2.2 Add the column and its migration, take `bodyMarks` in the update request, write and clear it in the service, clear it on a new cut-out, and answer it in `ItemView`. Verify the group's tests and `test:db` pass
+- [x] 2.1 Claude writes "An item keeps the marks of its body" in `apps/api/test/items.db-spec.ts`; verify it fails
+- [x] 2.2 Add the column and its migration, take `bodyMarks` in the update request, write and clear it in the service, clear it on a new cut-out, and answer it in `ItemView`. Verify the group's tests and `test:db` pass
 
 ## 3. The doll places by the body
 
