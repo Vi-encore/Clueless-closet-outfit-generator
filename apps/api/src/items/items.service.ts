@@ -1,7 +1,7 @@
 import { itemTagsSchema, type ArchiveReason } from '@closet/core';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { FriendsService } from '../friends/friends.service.js';
-import type { Item } from '../generated/prisma/client.js';
+import { Prisma, type Item } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { keyFor, ownerOf } from '../storage/keys.js';
 import { StorageService } from '../storage/storage.service.js';
@@ -9,6 +9,7 @@ import { pageArgs, toPage } from '../pagination.js';
 import { type PageQuery } from '../pagination.constants.js';
 import { UsersService } from '../users/users.service.js';
 import { validationException } from '../validation/validation-exception.js';
+import { fitOf } from './fit-of.js';
 import { tagsOf } from './tags-of.js';
 import type { CreateItemRequest } from './requests/create-item.request.js';
 import type { ListItemsQuery } from './requests/list-items.query.js';
@@ -61,7 +62,7 @@ export class ItemsService {
       item.photoCutoutKey ? this.storage.viewUrl(item.photoCutoutKey) : null,
     ]);
 
-    return { ...item, photoUrl, cutoutUrl };
+    return { ...item, dollFit: fitOf(item.dollFit), photoUrl, cutoutUrl };
   }
 
   /**
@@ -180,8 +181,17 @@ export class ItemsService {
       throw validationException(merged.error.issues);
     }
 
-    // `patch` holds only the keys that were sent, so everything else is left alone.
-    const updated = await this.prisma.item.update({ where: { id }, data: patch });
+    // `patch` holds only the keys that were sent, so everything else is left alone. A fit
+    // made for one picture is wrong for another, so a new cut-out clears it unless the
+    // same patch sets one; JSON null is written as the database's null.
+    const { dollFit, ...tags } = patch;
+    const newCutout =
+      patch.photoCutoutKey !== undefined && patch.photoCutoutKey !== stored.photoCutoutKey;
+    const fit = dollFit === undefined && newCutout ? null : dollFit;
+    const updated = await this.prisma.item.update({
+      where: { id },
+      data: { ...tags, ...(fit === undefined ? {} : { dollFit: fit ?? Prisma.DbNull }) },
+    });
 
     if (stored.photoOriginalKey && stored.photoOriginalKey !== updated.photoOriginalKey) {
       // After the row is written, never before. A delete that succeeded ahead of

@@ -7,8 +7,8 @@
 
 ## 2. The API keeps it
 
-- [ ] 2.1 Claude writes "An item keeps its fit on the doll" in `apps/api/test/items.db-spec.ts`; verify it fails
-- [ ] 2.2 Take `dollFit` in the update request, write and clear it in the service, clear it on a new cut-out, and answer it in `ItemView`. Verify the group's tests and `test:db` pass, and the route is in the OpenAPI document
+- [x] 2.1 Claude writes "An item keeps its fit on the doll" in `apps/api/test/items.db-spec.ts`; verify it fails
+- [x] 2.2 Take `dollFit` in the update request, write and clear it in the service, clear it on a new cut-out, and answer it in `ItemView`. Verify the group's tests and `test:db` pass, and the route is in the OpenAPI document
 
 ## 3. Every doll places by type and by fit
 
