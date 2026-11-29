@@ -22,6 +22,13 @@ export interface OutfitView {
   items: ItemView[];
 }
 
+/** An outfit that was worn: how many days it was, and the last of them. */
+export interface WornOutfitView extends OutfitView {
+  wornTimes: number;
+  /** `YYYY-MM-DD`, a calendar day in the person's time zone. */
+  lastWornOn: string;
+}
+
 /** `outfit` is null when no outfit can be made from what the person has. */
 export interface GenerateResponse {
   outfit: OutfitView | null;

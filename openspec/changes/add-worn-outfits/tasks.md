@@ -7,8 +7,8 @@
 
 ## 2. Worn outfits (API)
 
-- [ ] 2.1 Claude writes "Worn outfits are listed, the latest first" in `apps/api/test/outfits.db-spec.ts`; verify it fails
-- [ ] 2.2 Add `GET /outfits/worn`, grouped and paged. Verify the group's tests and `test:db` pass, and the route is in the OpenAPI document
+- [x] 2.1 Claude writes "Worn outfits are listed, the latest first" in `apps/api/test/outfits.db-spec.ts`; verify it fails
+- [x] 2.2 Add `GET /outfits/worn`, grouped and paged. Verify the group's tests and `test:db` pass, and the route is in the OpenAPI document
 
 ## 3. Deleting in the diary (web)
 
