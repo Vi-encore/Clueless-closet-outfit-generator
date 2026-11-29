@@ -1,4 +1,4 @@
-import { BODY_LIMITS, type MeasurementKey } from '@closet/core';
+import { BODY_LIMITS, type ItemType, type MeasurementKey } from '@closet/core';
 import { uk } from '../../shared/i18n/uk';
 
 /**
@@ -12,6 +12,26 @@ export const FIT = {
   outerwear: 1.75,
   shoes: 1,
 } as const;
+
+/**
+ * The width allowance for the types that differ from their slot's: a tank top is narrower
+ * than a T-shirt, a hoodie wider, leggings hug the legs. Tuned by eye on real cut-outs;
+ * every other type takes its slot's factor.
+ */
+export const TYPE_FIT: Partial<Record<ItemType, number>> = {
+  tank_top: 1.1,
+  crop_top: 1.25,
+  bodysuit: 1.25,
+  sweater: 1.6,
+  sweatshirt: 1.6,
+  hoodie: 1.65,
+  leggings: 1,
+  skirt: 1.45,
+  shorts: 1.35,
+  puffer: 1.9,
+  cardigan: 1.65,
+  blazer: 1.65,
+};
 
 /**
  * What the doll can stand on, lightest first: the title bar's lilac, washed out, darkened

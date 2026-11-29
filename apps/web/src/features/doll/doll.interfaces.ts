@@ -38,7 +38,15 @@ export interface Placement {
   width: number;
   /** Higher is drawn over lower. */
   layer: number;
+  /** A tilt in degrees, clockwise, about the picture's centre. */
+  rotation: number;
 }
+
+/** What auto-fit reads of an item: where it is worn, and what it is. */
+export type ItemKind = Pick<Item, 'slot' | 'type'>;
+
+/** What placing an item reads: its kind, and its own fit if it has one. */
+export type Placeable = Pick<Item, 'slot' | 'type' | 'dollFit'>;
 
 /** An item that goes on the doll: its cut-out and where it sits. */
 export interface Fitted {

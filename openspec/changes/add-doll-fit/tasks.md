@@ -12,8 +12,8 @@
 
 ## 3. Every doll places by type and by fit
 
-- [ ] 3.1 Claude writes "A narrower type" and "An item's own fit" in `features/doll/auto-fit.spec.ts`; verify they fail
-- [ ] 3.2 Add `TYPE_FIT`, `autoFit` by item, the fit applied in `fittedOf`, and the rotation in `positioned`, with `dollFit` on the web `Item`. Verify the group's tests and `pnpm test` pass
+- [x] 3.1 Claude writes "A narrower type" and "An item's own fit" in `features/doll/auto-fit.spec.ts`; verify they fail
+- [x] 3.2 Add `TYPE_FIT`, `autoFit` by item, the fit applied in `fittedOf`, and the rotation in `positioned`, with `dollFit` on the web `Item`. Verify the group's tests and `pnpm test` pass
 
 ## 4. The fitting screen
 

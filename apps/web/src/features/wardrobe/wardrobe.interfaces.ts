@@ -1,5 +1,6 @@
 import type {
   ArchiveReason,
+  DollFit,
   FabricType,
   Fit,
   ItemColor,
@@ -58,6 +59,8 @@ export interface Item {
   /** How many days it was recorded as worn, and the last moment it was; null for never. */
   wearCount: number;
   lastWornAt: string | null;
+  /** Where its owner fitted it on the doll by hand; null for auto-fit. */
+  dollFit: DollFit | null;
 }
 
 /** One line of a composition as the form holds it, before it is a number. */
