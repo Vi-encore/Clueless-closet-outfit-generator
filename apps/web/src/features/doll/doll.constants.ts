@@ -24,3 +24,47 @@ export type Backdrop = keyof typeof BACKDROPS;
 
 /** Where the device remembers that its person would rather see the items without the figure. */
 export const MANNEQUIN_HIDDEN = 'closet:mannequin-hidden';
+
+/**
+ * What a measurement left empty is taken to be, in centimetres: a typical grown woman, so
+ * an empty profile looks like the standard mannequin. Shoulders and the leg are shares of
+ * the height instead, so they grow with it.
+ */
+export const TYPICAL = {
+  heightCm: 168,
+  bustCm: 90,
+  waistCm: 72,
+  hipsCm: 98,
+  shoulderShare: 0.19,
+  inseamShare: 0.47,
+} as const;
+
+/**
+ * Where a body's lines are, as shares of its height from the top of the head. The waist
+ * and hips are measured up from the crotch, which the leg length places; the crotch is
+ * kept between `crotch` so a short body with long legs still has a waist above its bust.
+ */
+export const LINES = {
+  neck: 0.12,
+  shoulders: 0.18,
+  bust: 0.28,
+  hipsAboveCrotch: 0.03,
+  waistAboveHips: 0.1,
+  knees: 0.72,
+  ankles: 0.92,
+  crotch: [0.42, 0.62],
+} as const;
+
+/**
+ * How wide a body looks from the front, as a share of the circumference: a body is
+ * roughly an ellipse, a little deeper than a third of its width.
+ */
+export const FRONT = 0.3;
+
+/** Where the figure stands in the mannequin's 100 x 220 frame, and what it never outgrows. */
+export const FIGURE = {
+  top: 10,
+  height: 200,
+  headShare: 0.06,
+  maxWidth: 0.9,
+} as const;

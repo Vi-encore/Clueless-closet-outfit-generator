@@ -1,3 +1,4 @@
+import type { MeasurementKey } from '@closet/core';
 import type { Item } from '../wardrobe';
 
 /**
@@ -49,4 +50,19 @@ export interface Fitted {
 export interface DollProps {
   /** The outfit's items, in any order. */
   items: readonly Item[];
+}
+
+/** What a mannequin is made from: any of a body profile's measurements, in centimetres. */
+export type Measurements = Partial<Record<MeasurementKey, number | null>>;
+
+/** A point of a frame. */
+export interface Point {
+  x: number;
+  y: number;
+}
+
+/** One stretch of an outline: to a point, straight or curving towards `via`. */
+export interface OutlineStep {
+  to: Point;
+  via?: Point;
 }

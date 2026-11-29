@@ -43,33 +43,36 @@ The existing `use-mannequin.ts` (the figure shown or hidden) is renamed `use-man
 
 The frame stays 100 × 220, so a measured doll fills the same box as the standard one.
 
-**Defaults** for an empty field: height 168, bust 90, waist 72, hips 98. Shoulders are 0.24 × height and the leg is 0.47 × height.
+**Defaults** for an empty field: height 168, bust 90, waist 72, hips 98. Shoulders are 0.19 × height and the leg is 0.47 × height, so an empty profile looks like the standard mannequin.
 
 **Heights,** as fractions of the body's height from the top of the head:
 
 | Line | Fraction |
 |---|---|
+| neck | 0.12 |
 | shoulders | 0.18 |
 | bust | 0.28 |
+| crotch | 1 − leg / height, kept within 0.42–0.62 |
+| hips | 0.03 above the crotch |
 | waist | 0.10 above the hips |
-| hips | 0.50, or 1 − leg / height when the leg length is given |
-| knees | 0.73 |
-| ankles | 0.95 |
+| knees | 0.72 |
+| ankles | 0.92 |
 
-They are mapped into the frame below the head's room.
+The body stands from 10 to 210 in the 220-high frame, so every body fills it top to bottom.
 
-**Widths** in frame units. The circumference times `FRONT = 0.32` gives the front width in centimetres, then times `frameWidth / (height × WIDTH_SCALE)`, where `WIDTH_SCALE` is chosen so the defaults look like today's standard mannequin. Shoulders use `shoulderCm` straight. Every width is capped at 0.9 of the frame.
+**Widths** use the same scale as the heights, 200 / height frame units per centimetre. The bust, waist and hips are their circumference times `FRONT = 0.3`, the width seen from the front. Shoulders use `shoulderCm` straight, and the feet stand at 0.85 of the hips. No width goes past 0.9 of the frame.
 
-**The outline** is a closed path:
-- down the left side through shoulder, bust, waist, hip, knee and ankle points, joined by quadratic curves (`Q`);
-- across the feet;
-- up the right side, mirrored.
+**The outline** is one closed path, its left half mirrored:
+- down the left side from the neck, through the shoulder, bust, hip, knee and ankle points;
+- the bust-to-hip stretch is a quadratic curve (`Q`) whose control point is set so it passes through the waist;
+- across the foot and up the inside of the leg to the crotch;
+- then the right side, mirrored.
 
-Arms are a thin shape from the shoulder down to about the hip line on each side, as today's mannequin has.
+Arms are a thin shape on each side, from the shoulder down to just below the hip line.
 
 **Anchors** come from the same numbers: `shoulderY`, `shoulderWidth`, `waistY`, `hipWidth`, `ankleY`, `feetWidth`, each a fraction of the frame. `autoFit` uses them unchanged, which is why items need no fitting again.
 
-The constants (`HEIGHTS`, `DEFAULTS`, `FRONT`, `WIDTH_SCALE`) go in `doll.constants.ts`.
+The constants (`TYPICAL`, `LINES`, `FRONT`, `FIGURE`) go in `doll.constants.ts`.
 
 *Pitfall:* compute in centimetres and convert once at the end. Mixing frame units and centimetres halfway is where the shoulders end up wider than the frame.
 

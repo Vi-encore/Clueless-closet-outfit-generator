@@ -6,8 +6,8 @@
 
 ## 2. The mannequin from measurements
 
-- [ ] 2.1 Claude writes "A mannequin is made from measurements" in `features/doll/mannequin-from.spec.ts`; verify it fails
-- [ ] 2.2 Add `mannequinFrom` with its constants. Verify the group's tests pass, and draw a few profiles in a browser to tune the factors with the author
+- [x] 2.1 Claude writes "A mannequin is made from measurements" in `features/doll/mannequin-from.spec.ts`; verify it fails
+- [x] 2.2 Add `mannequinFrom` with its constants. Verify the group's tests pass, and draw a few profiles in a browser to tune the factors with the author
 
 ## 3. "Моя лялька"
 
