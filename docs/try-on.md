@@ -50,16 +50,33 @@ Three levels, from simple to complex. For rendering all three are the same: "pic
 **Parameters** (all optional; anything not entered falls back to a default):
 - height;
 - bust, waist, hip circumference — the same measurements as in shops' size charts;
-- shoulder width and leg length — optional; if missing, they're computed from height and circumferences;
+- shoulder width and leg length — optional; if missing, they're computed from the height;
 - appearance: skin tone, later a hairstyle. The default is a neutral grey mannequin.
 
 Measurements are entered in centimeters or with sliders and a live preview.
 
-**How a silhouette comes out of the measurements:**
-1. **Anchor heights come from the height** using standard body proportions: shoulders, bust, waist, hips, knees, ankles — each at its own fraction of the height. Leg length, if given, shifts the hips and knees.
-2. **The width at each anchor comes from the circumference.** The body's cross-section is roughly elliptical, so the width visible from the front ≈ circumference × a factor (≈ 0.3–0.36; tuned by eye).
-3. **The outline** is a smooth curve through the left-side points at each anchor, mirrored for the right side; arms and legs are simple shapes.
-4. **The scale is relative:** the doll always fills its frame; centimeters only set the proportions.
+**How a silhouette comes out of the measurements** (as built, `mannequinFrom` in `apps/web/src/features/doll/`):
+1. **Anchor heights come from the height**, each line at its own share of it, from the top of the head:
+
+   | Line | Share |
+   |---|---|
+   | neck | 0.12 |
+   | shoulders | 0.18, curving down from 0.165 |
+   | bust | 0.28 |
+   | crotch | 1 − leg / height, kept within 0.42–0.62 |
+   | hips | 0.03 above the crotch |
+   | waist | 0.10 above the hips |
+   | knees | 0.72 |
+   | ankles | 0.92 |
+
+   So a longer leg raises the hips and the waist.
+2. **The width at each line comes from the circumference.** A body is roughly an ellipse seen from above, so the width seen from the front is the circumference × 0.3. The shoulders use the shoulder width as it is, and the feet stand at 0.85 of the hips. No width passes 0.9 of the frame.
+3. **Empty measurements take typical values:** height 168, bust 90, waist 72, hips 98, shoulders 0.19 of the height, leg 0.47 of it. An empty profile looks like the standard mannequin.
+4. **The outline** is the left half mirrored: straight lines between the points, a quadratic curve from the bust to the hips that passes through the waist, and the legs parted from the crotch down. Each arm starts on the torso's edge between the shoulder and the armpit, so no line of it crosses the body; it rounds over the shoulder, hangs a little apart from the waist, and narrows to a rounded wrist just below the hips.
+5. **The scale is relative:** the body stands from 10 to 210 in the standard 100 × 220 frame, so every doll fills it; centimeters only set the proportions.
+6. **Tops hang from where the shoulder starts to curve**, not from the middle of the curve, so no part of the figure shows above a top.
+
+The person chooses the base and a skin tone on "My doll" (`/doll`); every doll, in outfits, the diary and the memories, is drawn on it.
 
 **How items sit on such a mannequin:**
 - `dollFit` is stored relative to its slot's anchors: tops relative to the shoulders, bottoms relative to the waist and hips. Wider hips → wider trousers, with no re-fitting.

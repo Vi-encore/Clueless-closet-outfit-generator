@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { uk } from '../../shared/i18n/uk';
-import { DollFigure } from '../outfits';
+import { DollFigure } from '../doll';
 import type { DayCellProps } from './diary.interfaces';
 
 /**

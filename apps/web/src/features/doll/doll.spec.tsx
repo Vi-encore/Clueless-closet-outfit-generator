@@ -1,0 +1,402 @@
+import type { ColorFamily } from '@closet/core';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render as draw, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { ReactElement } from 'react';
+import { http, HttpResponse } from 'msw';
+import { afterEach, describe, expect, it } from 'vitest';
+import { aBodyProfile, anItem, anOutfit, signedIn } from '../../../test/api-fixtures';
+import { renderApp } from '../../../test/render-app';
+import { API, server } from '../../../test/server';
+import { createQueryClient } from '../../shared/api/query-client';
+import { autoFit } from './auto-fit';
+import type { BodyProfile } from './doll.interfaces';
+import { positioned } from './doll.utils';
+import { MANNEQUIN } from './mannequin';
+import { mannequinFrom } from './mannequin-from';
+import { uk } from '../../shared/i18n/uk';
+import { Doll } from './doll';
+import { DollFigure } from './doll-figure';
+
+/** A doll on its own, with the cache it reads the person's base from. */
+const render = (ui: ReactElement) =>
+  draw(ui, {
+    wrapper: ({ children }) => (
+      <QueryClientProvider client={createQueryClient()}>{children}</QueryClientProvider>
+    ),
+  });
+
+const coat = anItem({
+  id: 'coat',
+  name: 'Coat',
+  slot: 'outerwear',
+  type: 'coat',
+  cutoutUrl: 'https://s.test/coat.webp',
+});
+const blouse = anItem({
+  id: 'blouse',
+  name: 'Blouse',
+  slot: 'top',
+  type: 'blouse',
+  cutoutUrl: 'https://s.test/blouse.webp',
+});
+const jeans = anItem({
+  id: 'jeans',
+  name: 'Jeans',
+  slot: 'bottom',
+  type: 'jeans',
+  cutoutUrl: 'https://s.test/jeans.webp',
+});
+const boots = anItem({
+  id: 'boots',
+  name: 'Boots',
+  slot: 'shoes',
+  type: 'boots',
+  cutoutUrl: 'https://s.test/boots.webp',
+});
+
+describe('Requirement: The doll wears the outfit', () => {
+  it('Scenario: Proportions are kept', () => {
+    render(<Doll items={[blouse, jeans]} />);
+
+    const image = screen.getByRole('img', { name: 'Blouse' });
+
+    expect(image.style.width).not.toBe('');
+    expect(image.style.left).not.toBe('');
+    expect(image.style.top).not.toBe('');
+    expect(image.style.height).toBe('');
+  });
+
+  it('Scenario: Layers', () => {
+    render(<Doll items={[coat, blouse, jeans, boots]} />);
+
+    const depth = (name: string) => Number(screen.getByRole('img', { name }).style.zIndex);
+
+    expect(depth('Jeans')).toBeLessThan(depth('Blouse'));
+    expect(depth('Blouse')).toBeLessThan(depth('Coat'));
+    expect(depth('Coat')).toBeLessThan(depth('Boots'));
+  });
+
+  it('Scenario: No cut-out', () => {
+    const photographed = anItem({
+      id: 'skirt',
+      name: 'Skirt',
+      slot: 'bottom',
+      type: 'skirt',
+      photoUrl: 'https://s.test/skirt.webp',
+    });
+
+    render(<Doll items={[blouse, photographed]} />);
+
+    const doll = screen.getByRole('figure', { name: uk.outfits.doll });
+    const beside = screen.getByRole('list', { name: uk.outfits.notOnDoll });
+    expect(within(beside).getByRole('img', { name: 'Skirt' })).toBeTruthy();
+    expect(within(doll).queryByRole('img', { name: 'Skirt' })).toBeNull();
+    expect(within(doll).getByRole('img', { name: 'Blouse' })).toBeTruthy();
+  });
+});
+
+describe('Requirement: Outerwear can be taken off the doll', () => {
+  it('Scenario: Taking the coat off', async () => {
+    const person = userEvent.setup();
+    render(<Doll items={[coat, blouse, jeans]} />);
+    const checkbox = screen.getByRole('checkbox', { name: uk.outfits.showOuterwear });
+    expect(checkbox).toBeChecked();
+
+    await person.click(checkbox);
+
+    expect(screen.queryByRole('img', { name: 'Coat' })).toBeNull();
+    expect(screen.getByRole('img', { name: 'Blouse' })).toBeInTheDocument();
+  });
+
+  it('Scenario: Putting it back', async () => {
+    const person = userEvent.setup();
+    render(<Doll items={[coat, blouse, jeans]} />);
+    const checkbox = screen.getByRole('checkbox', { name: uk.outfits.showOuterwear });
+
+    await person.click(checkbox);
+    await person.click(checkbox);
+
+    expect(screen.getByRole('img', { name: 'Coat' })).toBeInTheDocument();
+  });
+
+  it('Scenario: No outerwear, no checkbox', () => {
+    render(<Doll items={[blouse, jeans]} />);
+
+    expect(screen.queryByRole('checkbox', { name: uk.outfits.showOuterwear })).toBeNull();
+  });
+});
+
+const colored = (item: typeof blouse, hex: string, family: ColorFamily) => ({
+  ...item,
+  colors: [{ family, hex, share: 0.9 }],
+});
+
+describe('Requirement: The doll stands on a backdrop its outfit shows against', () => {
+  const backdrop = () =>
+    screen.getByRole('figure', { name: uk.outfits.doll }).getAttribute('data-backdrop');
+
+  it('Scenario: A white top on a dark backdrop', () => {
+    render(<Doll items={[colored(blouse, '#f8f8f6', 'white'), jeans]} />);
+
+    expect(backdrop()).toBe('dark');
+  });
+
+  it('Scenario: Black clothes on a light backdrop', () => {
+    render(
+      <Doll items={[colored(blouse, '#111111', 'black'), colored(jeans, '#1a1a1a', 'black')]} />,
+    );
+
+    expect(backdrop()).toBe('light');
+  });
+
+  it('Scenario: No colours known', () => {
+    render(<Doll items={[blouse, jeans]} />);
+
+    expect(backdrop()).toBe('light');
+  });
+});
+
+describe('Requirement: The mannequin can be hidden', () => {
+  // The choice outlives a render on purpose; it must not outlive a test.
+  afterEach(() => {
+    window.localStorage.clear();
+  });
+
+  const mannequin = () =>
+    screen.getByRole('figure', { name: uk.outfits.doll }).querySelector('svg');
+
+  it('Scenario: Hiding the mannequin', async () => {
+    const person = userEvent.setup();
+    render(<Doll items={[blouse, jeans]} />);
+    const top = screen.getByRole('img', { name: 'Blouse' });
+    const placed = { left: top.style.left, top: top.style.top, width: top.style.width };
+    expect(mannequin()).not.toBeNull();
+
+    await person.click(screen.getByRole('checkbox', { name: uk.outfits.showMannequin }));
+
+    expect(mannequin()).toBeNull();
+    const after = screen.getByRole('img', { name: 'Blouse' });
+    expect({ left: after.style.left, top: after.style.top, width: after.style.width }).toEqual(
+      placed,
+    );
+  });
+
+  it('Scenario: The choice is remembered', async () => {
+    const person = userEvent.setup();
+    const { unmount } = render(<Doll items={[blouse, jeans]} />);
+    await person.click(screen.getByRole('checkbox', { name: uk.outfits.showMannequin }));
+    unmount();
+
+    render(<DollFigure items={[blouse]} />);
+
+    expect(mannequin()).toBeNull();
+  });
+
+  it('is shown by default, and comes back when ticked', async () => {
+    const person = userEvent.setup();
+    render(<Doll items={[blouse, jeans]} />);
+    const checkbox = screen.getByRole('checkbox', { name: uk.outfits.showMannequin });
+    expect(checkbox).toBeChecked();
+
+    await person.click(checkbox);
+    await person.click(checkbox);
+
+    expect(mannequin()).not.toBeNull();
+  });
+});
+
+/** Signed in, with `profile` saved; what the screen sends is kept in the answer. */
+function theBodyIs(profile: BodyProfile) {
+  const sent: unknown[] = [];
+  signedIn();
+  server.use(
+    http.get(`${API}/body`, () => HttpResponse.json(profile)),
+    http.put(`${API}/body`, async ({ request }) => {
+      const body = await request.json();
+      sent.push(body);
+      return HttpResponse.json(body);
+    }),
+  );
+  return sent;
+}
+
+const myDoll = () => screen.findByRole('region', { name: uk.doll.title });
+
+/** The outline the preview draws. */
+const outline = async () => {
+  const figure = await within(await myDoll()).findByRole('figure', { name: uk.outfits.doll });
+  return figure.querySelector('path')?.getAttribute('d');
+};
+
+const number = (key: keyof typeof uk.doll.measures) =>
+  screen.findByRole('spinbutton', { name: uk.doll.measures[key] });
+
+describe(`Requirement: "${uk.doll.title}" is reached from the desktop`, () => {
+  it('Scenario: The shortcut', async () => {
+    const person = userEvent.setup();
+    theBodyIs(aBodyProfile({ heightCm: 170 }));
+    renderApp('/');
+
+    await person.click(await screen.findByRole('link', { name: uk.doll.title }));
+
+    expect(await myDoll()).toBeInTheDocument();
+    await waitFor(async () => expect(await number('heightCm')).toHaveValue(170));
+  });
+
+  it('Scenario: Back to the desktop', async () => {
+    const person = userEvent.setup();
+    theBodyIs(aBodyProfile());
+    renderApp('/doll');
+
+    await person.click(await screen.findByRole('button', { name: uk.window.back }));
+
+    expect(await screen.findByRole('region', { name: uk.desktop.title })).toBeInTheDocument();
+  });
+});
+
+describe('Requirement: Measurements change the preview as they are entered', () => {
+  it('Scenario: The preview follows the slider', async () => {
+    const sent = theBodyIs(aBodyProfile({ dollBase: 'measured', hipsCm: 98 }));
+    renderApp('/doll');
+    await waitFor(async () => expect(await number('hipsCm')).toHaveValue(98));
+    const before = await outline();
+
+    fireEvent.change(screen.getByRole('slider', { name: uk.doll.measures.hipsCm }), {
+      target: { value: '130' },
+    });
+
+    expect(await number('hipsCm')).toHaveValue(130);
+    expect(await outline()).not.toBe(before);
+    expect(sent).toEqual([]);
+  });
+
+  it('Scenario: A measurement left empty', async () => {
+    const person = userEvent.setup();
+    theBodyIs(aBodyProfile({ hipsCm: 98 }));
+    renderApp('/doll');
+    await waitFor(async () => expect(await number('hipsCm')).toHaveValue(98));
+
+    await person.click(
+      screen.getByRole('button', { name: uk.doll.clear(uk.doll.measures.hipsCm) }),
+    );
+
+    expect(await number('hipsCm')).toHaveValue(null);
+  });
+
+  it('Scenario: A number past its limit is not taken', async () => {
+    const person = userEvent.setup();
+    theBodyIs(aBodyProfile());
+    renderApp('/doll');
+
+    await person.type(await number('heightCm'), '300');
+
+    expect(screen.getByRole('button', { name: uk.doll.save })).toBeDisabled();
+    expect(await number('heightCm')).toBeInvalid();
+
+    await person.clear(await number('heightCm'));
+    await person.type(await number('heightCm'), '170');
+
+    expect(screen.getByRole('button', { name: uk.doll.save })).toBeEnabled();
+  });
+});
+
+describe('Requirement: The profile is saved', () => {
+  it('Scenario: Saved', async () => {
+    const person = userEvent.setup();
+    const sent = theBodyIs(aBodyProfile());
+    renderApp('/doll');
+
+    await person.type(await number('heightCm'), '168');
+    await person.type(await number('hipsCm'), '98');
+    await person.click(screen.getByRole('radio', { name: uk.doll.bases.measured }));
+    await person.click(screen.getByRole('button', { name: uk.doll.save }));
+
+    await waitFor(() =>
+      expect(sent).toEqual([aBodyProfile({ heightCm: 168, hipsCm: 98, dollBase: 'measured' })]),
+    );
+    expect(await screen.findByText(uk.doll.saved)).toBeInTheDocument();
+  });
+
+  it('Scenario: A skin tone is saved with it', async () => {
+    const person = userEvent.setup();
+    const sent = theBodyIs(aBodyProfile());
+    renderApp('/doll');
+
+    await person.click(await screen.findByRole('radio', { name: uk.doll.tones.medium }));
+    await person.click(screen.getByRole('button', { name: uk.doll.save }));
+
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]).toMatchObject({ skinTone: expect.stringMatching(/^#[0-9a-f]{6}$/) });
+  });
+
+  it('Scenario: A failed save', async () => {
+    const person = userEvent.setup();
+    theBodyIs(aBodyProfile());
+    server.use(http.put(`${API}/body`, () => HttpResponse.json({}, { status: 500 })));
+    renderApp('/doll');
+
+    await person.click(await screen.findByRole('button', { name: uk.doll.save }));
+
+    const dialog = await screen.findByRole('alertdialog');
+    expect(within(dialog).getByText(uk.doll.saveFailed)).toBeInTheDocument();
+  });
+});
+
+/** Signed in, with `profile` saved, looking at an outfit of a blouse and jeans. */
+async function anOutfitOn(profile: BodyProfile) {
+  signedIn();
+  const outfit = anOutfit({ id: 'outfit-1', items: [blouse, jeans] });
+  server.use(
+    http.get(`${API}/body`, () => HttpResponse.json(profile)),
+    http.get(`${API}/outfits/${outfit.id}`, () => HttpResponse.json(outfit)),
+  );
+  renderApp(`/outfits/${outfit.id}`);
+  return screen.findByRole('figure', { name: uk.outfits.doll });
+}
+
+/** Where an image stands, as its style says. */
+const standing = (image: HTMLElement) => ({
+  left: image.style.left,
+  top: image.style.top,
+  width: image.style.width,
+});
+
+describe('Requirement: Every doll stands on the chosen base', () => {
+  it('Scenario: The outfit on the measured mannequin', async () => {
+    const profile = aBodyProfile({ dollBase: 'measured', hipsCm: 110 });
+    const measured = mannequinFrom(profile);
+    const figure = await anOutfitOn(profile);
+
+    await waitFor(() =>
+      expect(figure.querySelector('path')?.getAttribute('d')).toBe(measured.body),
+    );
+    const bottom = autoFit('bottom', measured.anchors);
+    if (bottom === null) {
+      throw new Error('a bottom has a place');
+    }
+    const { left, top, width } = positioned(bottom);
+    expect(standing(within(figure).getByRole('img', { name: 'Jeans' }))).toEqual({
+      left,
+      top,
+      width,
+    });
+  });
+
+  it('Scenario: The standard mannequin by default', async () => {
+    const figure = await anOutfitOn(aBodyProfile({ hipsCm: 110 }));
+
+    // Measurements alone change nothing: the standard base is still the chosen one.
+    await waitFor(() =>
+      expect(figure.querySelector('path')?.getAttribute('d')).toBe(MANNEQUIN.body),
+    );
+  });
+
+  it('Scenario: The skin tone', async () => {
+    const figure = await anOutfitOn(aBodyProfile({ skinTone: '#c99466' }));
+
+    await waitFor(() =>
+      expect(figure.querySelector('path')?.style.fill).toBe('rgb(201, 148, 102)'),
+    );
+  });
+});

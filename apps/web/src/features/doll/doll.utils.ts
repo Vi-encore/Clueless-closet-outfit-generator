@@ -1,19 +1,21 @@
-import { uk } from '../../../shared/i18n/uk';
-import type { Item } from '../../wardrobe';
+import { uk } from '../../shared/i18n/uk';
+import type { Item } from '../wardrobe';
 import { autoFit } from './auto-fit';
-import { BACKDROPS, MANNEQUIN_HIDDEN, type Backdrop } from './doll.constants';
-import type { Fitted, Placement } from './doll.interfaces';
+import { BODY_LIMITS, type MeasurementKey } from '@closet/core';
+import { BACKDROPS, MANNEQUIN_HIDDEN, TYPICAL, type Backdrop } from './doll.constants';
+import type { Anchors, Fitted, Placement } from './doll.interfaces';
 import { MANNEQUIN } from './mannequin';
 
 export const nameOf = (item: Item) => item.name ?? uk.types[item.type];
 
 /**
  * The items that go on the doll, each with its cut-out and its place. An item without a
- * cut-out would be its whole photograph, background and all, so it is left off.
+ * cut-out would be its whole photograph, background and all, so it is left off. Places are
+ * by the standard mannequin's lines unless another base's are given.
  */
-export function fittedOf(items: readonly Item[]): Fitted[] {
+export function fittedOf(items: readonly Item[], anchors: Anchors = MANNEQUIN.anchors): Fitted[] {
   return items.flatMap((item) => {
-    const placement = autoFit(item.slot, MANNEQUIN.anchors);
+    const placement = autoFit(item.slot, anchors);
     return item.cutoutUrl !== null && placement !== null
       ? [{ item, src: item.cutoutUrl, placement }]
       : [];
@@ -108,4 +110,29 @@ export function onMannequinChange(listener: () => void): () => void {
     mannequinListeners.delete(listener);
     window.removeEventListener('storage', fromAnotherTab);
   };
+}
+
+/**
+ * Where a measurement's slider stands while nothing is entered: what the mannequin takes
+ * it to be, for this height, kept within the measurement's limits.
+ */
+export function typicalOf(measure: MeasurementKey, heightCm: number | null): number {
+  const height = heightCm ?? TYPICAL.heightCm;
+  const typical = {
+    heightCm: TYPICAL.heightCm,
+    bustCm: TYPICAL.bustCm,
+    waistCm: TYPICAL.waistCm,
+    hipsCm: TYPICAL.hipsCm,
+    shoulderCm: height * TYPICAL.shoulderShare,
+    inseamCm: height * TYPICAL.inseamShare,
+  }[measure];
+  const [min, max] = BODY_LIMITS[measure];
+
+  return Math.min(max, Math.max(min, Math.round(typical)));
+}
+
+/** Whether an entered measurement is one the API takes: whole centimetres within its limits. */
+export function withinLimits(measure: MeasurementKey, value: number | null): boolean {
+  const [min, max] = BODY_LIMITS[measure];
+  return value === null || (Number.isInteger(value) && value >= min && value <= max);
 }

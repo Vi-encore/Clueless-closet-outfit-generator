@@ -1,9 +1,9 @@
 import { useId, useState } from 'react';
-import { uk } from '../../../shared/i18n/uk';
+import { uk } from '../../shared/i18n/uk';
 import { DollFigure } from './doll-figure';
 import type { DollProps } from './doll.interfaces';
 import { fittedOf, nameOf } from './doll.utils';
-import { useMannequin } from './use-mannequin';
+import { useMannequinShown } from './use-mannequin-shown';
 
 /**
  * The outfit on a drawn mannequin, like Cher's screen: each cut-out placed by its slot.
@@ -13,7 +13,7 @@ import { useMannequin } from './use-mannequin';
 export function Doll({ items }: DollProps) {
   const toggleId = useId();
   const mannequinId = useId();
-  const [mannequin, setMannequin] = useMannequin();
+  const [mannequin, setMannequin] = useMannequinShown();
   // A cut-out is flat and opaque, so a closed coat hides the whole top under it. Taking it
   // off the doll changes only the picture: the outfit is still the outfit.
   const [showOuterwear, setShowOuterwear] = useState(true);

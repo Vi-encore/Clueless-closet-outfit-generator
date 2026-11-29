@@ -1,0 +1,110 @@
+import type { DollBase, MeasurementKey } from '@closet/core';
+import type { Item } from '../wardrobe';
+
+/**
+ * Where a doll's body lines are, as fractions of its frame (0-1), so a doll looks the same
+ * at any size. Widths are centred on the frame.
+ */
+export interface Anchors {
+  shoulderY: number;
+  shoulderWidth: number;
+  waistY: number;
+  hipWidth: number;
+  ankleY: number;
+  feetWidth: number;
+}
+
+/** A doll base: a picture and its anchors. The render code knows nothing else of it. */
+export interface Mannequin {
+  /** The frame the drawing is made in; its ratio is the doll's. */
+  width: number;
+  height: number;
+  /** SVG path data of the silhouette, in that frame. */
+  body: string;
+  head: HeadCircle;
+  anchors: Anchors;
+}
+
+export interface HeadCircle {
+  cx: number;
+  cy: number;
+  r: number;
+}
+
+/** Where an item's image goes, in percent of the frame. No height: the image keeps its own. */
+export interface Placement {
+  left: number;
+  top: number;
+  width: number;
+  /** Higher is drawn over lower. */
+  layer: number;
+}
+
+/** An item that goes on the doll: its cut-out and where it sits. */
+export interface Fitted {
+  item: Item;
+  src: string;
+  placement: Placement;
+}
+
+export interface DollProps {
+  /** The outfit's items, in any order. */
+  items: readonly Item[];
+}
+
+export interface DollFigureProps extends DollProps {
+  /** The base to draw; the person's own when not given. */
+  mannequin?: Mannequin;
+  /** The figure's fill, `#rrggbb`, or null for grey; the person's own when not given. */
+  skinTone?: string | null;
+  /** Draws the figure whatever the device chose; follows that choice when not given. */
+  showFigure?: boolean;
+}
+
+/** What a mannequin is made from: any of a body profile's measurements, in centimetres. */
+export type Measurements = Partial<Record<MeasurementKey, number | null>>;
+
+/** A point of a frame. */
+export interface Point {
+  x: number;
+  y: number;
+}
+
+/** One stretch of an outline: to a point, straight or curving towards `via`. */
+export interface OutlineStep {
+  to: Point;
+  via?: Point;
+}
+
+/** A person's body profile, as `GET /body` answers it and `PUT /body` takes it. */
+export interface BodyProfile {
+  heightCm: number | null;
+  bustCm: number | null;
+  waistCm: number | null;
+  hipsCm: number | null;
+  shoulderCm: number | null;
+  inseamCm: number | null;
+  /** `#rrggbb`, or null for the neutral grey. */
+  skinTone: string | null;
+  dollBase: DollBase;
+}
+
+export interface MeasurementRowProps {
+  measure: MeasurementKey;
+  /** What is entered, or null for nothing. */
+  value: number | null;
+  /** Where the slider stands while nothing is entered. */
+  typical: number;
+  onChange: (value: number | null) => void;
+}
+
+export interface DollEditorProps {
+  /** The saved profile the draft starts from. */
+  profile: BodyProfile;
+}
+
+/** What a doll stands on: its mannequin, and the fill of its figure (null for grey). */
+export interface Base {
+  mannequin: Mannequin;
+  skinTone: string | null;
+}

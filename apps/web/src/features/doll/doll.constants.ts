@@ -1,0 +1,95 @@
+import { BODY_LIMITS, type MeasurementKey } from '@closet/core';
+import { uk } from '../../shared/i18n/uk';
+
+/**
+ * How much wider than the body line each kind of item is drawn: sleeves stick out past the
+ * shoulders, trousers lie flat wider than hips. Tuned by eye on real cut-outs.
+ */
+export const FIT = {
+  top: 1.5,
+  bottom: 1.3,
+  onePiece: 1.5,
+  outerwear: 1.75,
+  shoes: 1,
+} as const;
+
+/**
+ * What the doll can stand on, lightest first: the title bar's lilac, washed out, darkened
+ * halfway, and nearly to night. Each outfit gets the one it shows against best.
+ */
+export const BACKDROPS = {
+  light: '#f4eefa',
+  middle: '#8a7ca0',
+  dark: '#3b2a4d',
+} as const;
+
+export type Backdrop = keyof typeof BACKDROPS;
+
+/** Where the device remembers that its person would rather see the items without the figure. */
+export const MANNEQUIN_HIDDEN = 'closet:mannequin-hidden';
+
+/**
+ * What a measurement left empty is taken to be, in centimetres: a typical grown woman, so
+ * an empty profile looks like the standard mannequin. Shoulders and the leg are shares of
+ * the height instead, so they grow with it.
+ */
+export const TYPICAL = {
+  heightCm: 168,
+  bustCm: 90,
+  waistCm: 72,
+  hipsCm: 98,
+  shoulderShare: 0.19,
+  inseamShare: 0.47,
+} as const;
+
+/**
+ * Where a body's lines are, as shares of its height from the top of the head. The waist
+ * and hips are measured up from the crotch, which the leg length places; the crotch is
+ * kept between `crotch` so a short body with long legs still has a waist above its bust.
+ */
+export const LINES = {
+  neck: 0.12,
+  shoulders: 0.18,
+  /** Half the height of the curve from the neck over the shoulder. */
+  shoulderCurve: 0.015,
+  bust: 0.28,
+  hipsAboveCrotch: 0.03,
+  waistAboveHips: 0.1,
+  knees: 0.72,
+  ankles: 0.92,
+  crotch: [0.42, 0.62],
+} as const;
+
+/**
+ * How wide a body looks from the front, as a share of the circumference: a body is
+ * roughly an ellipse, a little deeper than a third of its width.
+ */
+export const FRONT = 0.3;
+
+/** Where the figure stands in the mannequin's 100 x 220 frame, and what it never outgrows. */
+export const FIGURE = {
+  top: 10,
+  height: 200,
+  headShare: 0.06,
+  maxWidth: 0.9,
+} as const;
+
+export const bodyKeys = {
+  all: ['body'] as const,
+  mine: () => [...bodyKeys.all, 'mine'] as const,
+};
+
+/** The measurements, in the order the screen asks for them. */
+export const MEASUREMENTS = Object.keys(BODY_LIMITS) as MeasurementKey[];
+
+/** Skin tones to choose from, lightest first; none chosen is the mannequin's grey. */
+export const SKIN_TONES = {
+  porcelain: '#f6e0d2',
+  light: '#e9c3a2',
+  medium: '#c99466',
+  tan: '#9c6640',
+  deep: '#5e3a26',
+} as const satisfies Record<keyof typeof uk.doll.tones, string>;
+
+/** The skin tones as a list, for drawing their choices in order. */
+export const SKIN_TONE_LIST = Object.entries(SKIN_TONES) as [keyof typeof SKIN_TONES, string][];

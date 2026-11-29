@@ -237,7 +237,7 @@ What to lay down in early steps so that later features can be added without rewo
 **Goal:** first a mannequin from measurements (height, circumferences → SVG silhouette and anchors), then your own photo: a full-length photo → background removal → automatic anchors (MediaPipe Pose Landmarker) → manual marker adjustment. Details in [try-on.md](try-on.md#mannequin-from-your-measurements).
 **What you'll learn:** generating SVG outlines (Bézier curves), ML models in the browser, working with coordinates.
 **Done when:**
-- [ ] entered measurements change the silhouette live
+- [x] entered measurements change the silhouette live
 - [ ] an outfit is shown on the measured mannequin and on your own photo
 - [ ] items fitted on the standard mannequin sit on other bases without re-fitting
 

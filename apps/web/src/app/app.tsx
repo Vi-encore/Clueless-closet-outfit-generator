@@ -4,6 +4,7 @@ import { Route, Routes } from 'react-router';
 import { Chat, ChatProvider, Conversation } from '../features/chat';
 import { Desktop } from '../features/desktop';
 import { Diary, DiaryDay } from '../features/diary';
+import { MyDoll } from '../features/doll';
 import { Friends, FriendWardrobe } from '../features/friends';
 import { OutfitScreen, Outfits, SavedOutfits } from '../features/outfits';
 import { Stats } from '../features/stats';
@@ -46,6 +47,7 @@ export function App() {
                 <Route path="diary" element={<Diary />} />
                 <Route path="diary/:date" element={<DiaryDay />} />
                 <Route path="stats" element={<Stats />} />
+                <Route path="doll" element={<MyDoll />} />
               </Route>
               <Route element={<RequireGuest />}>
                 <Route path="sign-in" element={<SignIn />} />
