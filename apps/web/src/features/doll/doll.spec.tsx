@@ -11,6 +11,7 @@ import { API, server } from '../../../test/server';
 import { createQueryClient } from '../../shared/api/query-client';
 import { autoFit } from './auto-fit';
 import type { BodyProfile } from './doll.interfaces';
+import { DOLL_SIDE_ROOM } from './doll.constants';
 import { positioned } from './doll.utils';
 import { MANNEQUIN } from './mannequin';
 import { mannequinFrom } from './mannequin-from';
@@ -398,5 +399,36 @@ describe('Requirement: Every doll stands on the chosen base', () => {
     await waitFor(() =>
       expect(figure.querySelector('path')?.style.fill).toBe('rgb(201, 148, 102)'),
     );
+  });
+});
+
+describe('A picture wider than the doll', () => {
+  it('keeps its own width and is cut at the frame, rather than squeezed into it', () => {
+    render(<DollFigure items={[{ ...blouse, dollFit: { x: 0, y: 0, scale: 4, rotation: 0 } }]} />);
+
+    // The stylesheet's `img { max-width: 100% }` would squeeze it back to the frame's width
+    // and leave its left edge where it was, pushing the item off to one side.
+    expect(screen.getByRole('img', { name: 'Blouse' })).toHaveClass('max-w-none');
+    expect(screen.getByRole('figure', { name: uk.outfits.doll })).toHaveClass('overflow-hidden');
+  });
+
+  it('sets only its backdrop colour, so the pattern from the stylesheet shows over it', () => {
+    render(<DollFigure items={[blouse]} />);
+
+    const figure = screen.getByRole('figure', { name: uk.outfits.doll });
+
+    expect(figure.style.backgroundColor).not.toBe('');
+    // A `background` shorthand would set the image to none and hide the pattern.
+    expect(figure.style.backgroundImage).toBe('');
+  });
+
+  it('leaves room on each side of the doll for sleeves spread out', () => {
+    render(<DollFigure items={[blouse]} />);
+
+    const figure = screen.getByRole('figure', { name: uk.outfits.doll });
+
+    expect(figure.style.paddingInline).toBe(DOLL_SIDE_ROOM);
+    // The items are still placed in the doll's own frame, inside that room.
+    expect(screen.getByRole('img', { name: 'Blouse' }).parentElement).not.toBe(figure);
   });
 });

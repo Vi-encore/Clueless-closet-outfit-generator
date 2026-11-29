@@ -57,6 +57,12 @@ export const BACKDROPS = {
 
 export type Backdrop = keyof typeof BACKDROPS;
 
+/**
+ * The backdrop's room on each side of the doll, as CSS padding of its width: sleeves
+ * photographed spread out reach past the shoulders, and need somewhere to be drawn.
+ */
+export const DOLL_SIDE_ROOM = '12%';
+
 /** Where the device remembers that its person would rather see the items without the figure. */
 export const MANNEQUIN_HIDDEN = 'closet:mannequin-hidden';
 

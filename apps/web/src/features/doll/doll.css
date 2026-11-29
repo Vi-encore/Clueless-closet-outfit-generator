@@ -58,3 +58,22 @@
   vertical-align: middle;
   border: 1px solid gray;
 }
+
+/* Every doll stands on its backdrop colour with a faint plaid over it, Cher's from the
+   desktop at half the size: something to look at in a screenshot, too faint to
+   argue with the clothes. Light threads on the darker backdrops, dark on the light one. */
+.doll {
+  --doll-plaid-band: rgb(255 255 255 / 4%);
+  --doll-plaid-thread: rgb(255 255 255 / 7%);
+
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 30px, var(--doll-plaid-band) 30px 39px),
+    repeating-linear-gradient(0deg, transparent 0 30px, var(--doll-plaid-band) 30px 39px),
+    repeating-linear-gradient(90deg, transparent 0 12px, var(--doll-plaid-thread) 12px 13px),
+    repeating-linear-gradient(0deg, transparent 0 12px, var(--doll-plaid-thread) 12px 13px);
+}
+
+.doll[data-backdrop='light'] {
+  --doll-plaid-band: rgb(59 42 77 / 3.5%);
+  --doll-plaid-thread: rgb(59 42 77 / 6%);
+}
