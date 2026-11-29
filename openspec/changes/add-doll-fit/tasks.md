@@ -2,8 +2,8 @@
 
 ## 1. A fit in core
 
-- [ ] 1.1 Claude writes the limits of a fit in `packages/core/src/fit/fit.test.ts`; verify it fails
-- [ ] 1.2 Add `DOLL_FIT_LIMITS`, `dollFitSchema` and `DollFit`, exported from core. Verify `pnpm test` passes
+- [x] 1.1 Claude writes the limits of a fit in `packages/core/src/fit/fit.test.ts`; verify it fails
+- [x] 1.2 Add `DOLL_FIT_LIMITS`, `dollFitSchema` and `DollFit`, exported from core. Verify `pnpm test` passes
 
 ## 2. The API keeps it
 

@@ -28,3 +28,5 @@ export * from './flags/flags.constants.js';
 export * from './flags/flags.interfaces.js';
 
 export * from './body/body.constants.js';
+
+export * from './fit/fit.constants.js';
