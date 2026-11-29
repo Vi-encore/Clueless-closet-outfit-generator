@@ -46,15 +46,16 @@ rules:
     - Write design.md as the step's learning pointers - decisions with alternatives, target module and file structure, signatures as orientation, official docs to read, and common pitfalls.
     - Do not include complete implementations of application code.
   tasks:
-    - Start each task group with a task for Claude to write that group's tests (describe = requirement name, it = scenario name); the remaining tasks are implementation work the author does, verified by those tests or another concrete check.
+    - Start each task group with a task for Claude to write that group's tests (describe = requirement name, it = scenario name); the remaining tasks are the implementation Claude writes, verified by those tests or another concrete check, and looked at by the author.
     - Keep each task small enough for one evening.
 
 operations:
   apply:
     guidance:
-      - The author normally implements tasks personally. Running apply is a request for a ready solution, so first confirm with the author which tasks they want solved.
-      - When reviewing the author's work ("перевір"), mark a task done only after it passes review.
+      - Claude writes the code one task group at a time, the group's tests first, then shows the result and waits for the author's word ("комить і давай групу N") before committing and moving on.
+      - Mark a task done only after its tests pass and, for a screen, after the author has looked at it.
   archive:
     guidance:
+      - Archive only when the author asks ("закривай зміну"), once every task is ticked, the tests and the type check are green and validate --strict passes.
       - Before archiving, confirm every scenario in the delta specs is covered by a passing test or an explicit manual check.
-      - The author agreed to automatic archiving. Archive without asking once all tasks are ticked, tests and the type check are green, validate --strict passes, every scenario has a test, and the last review passed; then commit and push to the dev branch and report what moved into openspec/specs/. Hold if the author said "не архівуй".
+      - The archive commit goes in a pull request of its own, not into the pull request with the change's code.
