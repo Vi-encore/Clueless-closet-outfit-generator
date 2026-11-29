@@ -39,6 +39,7 @@ model User {
   messages      Message[]
   outfits       Outfit[]
   wearLogs      WearLog[]
+  bodyProfile   BodyProfile?
 }
 
 /// One piece of clothing. Only `ownerId`, `slot` and `type` are required of a row;
@@ -308,4 +309,24 @@ model WearLog {
   /// Once a day per outfit is the database's promise: two taps at once cannot both count.
   @@unique([outfitId, date])
   @@index([ownerId, date])
+}
+
+/// A person's measurements for a mannequin of their own (step 14). One row at most, keyed by
+/// its owner, read by nobody else, and gone with the account. Whole centimetres; a null is
+/// "not entered", which the mannequin fills in from the rest.
+model BodyProfile {
+  userId     String  @id @db.Uuid
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  heightCm   Int?
+  bustCm     Int?
+  waistCm    Int?
+  hipsCm     Int?
+  shoulderCm Int?
+  inseamCm   Int?
+  /// `#rrggbb`, or null for the neutral grey mannequin.
+  skinTone   String?
+  /// A `DOLL_BASES` code from core.
+  dollBase   String  @default("default")
+
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
 }

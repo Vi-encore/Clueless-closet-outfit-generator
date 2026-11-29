@@ -7,8 +7,8 @@
 
 ## 2. The table and the routes
 
-- [ ] 2.1 Claude writes "A body profile is read by its owner", "A body profile is replaced by its owner" and "A body profile belongs to its owner alone" in `apps/api/test/body.db-spec.ts`, including that a friend's view of the person carries no measurement; verify they fail
-- [ ] 2.2 Add the `BodyProfile` migration and the `body` module (`GET /body`, `PUT /body`), and register it. Verify the group's tests, `test:db`, `pnpm test`, the conventions and the OpenAPI document pass
+- [x] 2.1 Claude writes "A body profile is read by its owner", "A body profile is replaced by its owner" and "A body profile belongs to its owner alone" in `apps/api/test/body.db-spec.ts`, including that a friend's view of the person carries no measurement; verify they fail
+- [x] 2.2 Add the `BodyProfile` migration and the `body` module (`GET /body`, `PUT /body`), and register it. Verify the group's tests, `test:db`, `pnpm test`, the conventions and the OpenAPI document pass
 
 ## 3. Docs
 

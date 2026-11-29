@@ -9,6 +9,7 @@ import type {
 } from '../src/outfits/outfits.interfaces.js';
 import type { Page } from '../src/pagination.interfaces.js';
 import type { StatsView, UnwornItem } from '../src/stats/stats.interfaces.js';
+import type { BodyView } from '../src/body/body.interfaces.js';
 
 /** Somebody signed up for a test, and the token that speaks for them. */
 export interface Account {
@@ -106,6 +107,7 @@ export type DiaryEntryBody = Json<DiaryEntry>;
 export type MemoryBody = Json<Memory>;
 export type StatsBody = Json<StatsView>;
 export type UnwornPage = Json<Page<UnwornItem>>;
+export type BodyBody = Json<BodyView>;
 
 /** What a test needs to create an item straight in the database. */
 export interface ItemSeed {
