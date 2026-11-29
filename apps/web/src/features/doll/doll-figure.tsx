@@ -1,6 +1,6 @@
 import { uk } from '../../shared/i18n/uk';
 import type { DollFigureProps } from './doll.interfaces';
-import { BACKDROPS } from './doll.constants';
+import { BACKDROPS, DOLL_SIDE_ROOM } from './doll.constants';
 import { backdropFor, fittedOf, nameOf, positioned } from './doll.utils';
 import { useBase } from './use-base';
 import { useMannequinShown } from './use-mannequin-shown';
@@ -28,42 +28,46 @@ export function DollFigure({
   return (
     <figure
       aria-label={uk.outfits.doll}
-      className="doll relative m-0 w-full"
+      className="doll relative m-0 w-full overflow-hidden"
       data-backdrop={backdrop}
-      style={{
-        aspectRatio: `${mannequin.width} / ${mannequin.height}`,
-        background: BACKDROPS[backdrop],
-      }}
+      style={{ paddingInline: DOLL_SIDE_ROOM, backgroundColor: BACKDROPS[backdrop] }}
     >
-      {/* Left out, not hidden: items are placed in percent of the frame, not of the figure. */}
-      {(showFigure ?? shown) && (
-        <svg
-          className="absolute inset-0 h-full w-full"
-          viewBox={`0 0 ${mannequin.width} ${mannequin.height}`}
-          aria-hidden="true"
-        >
-          <circle
-            {...mannequin.head}
-            className="fill-[silver] stroke-[gray] stroke-[0.5]"
-            style={fill}
+      {/* The doll's own frame, with room beside it: items are placed in percent of this,
+          and whatever reaches past the room is cut at the backdrop's edge. */}
+      <div
+        className="doll-frame relative w-full"
+        style={{ aspectRatio: `${mannequin.width} / ${mannequin.height}` }}
+      >
+        {/* Left out, not hidden: items are placed in percent of the frame, not of the figure. */}
+        {(showFigure ?? shown) && (
+          <svg
+            className="absolute inset-0 h-full w-full"
+            viewBox={`0 0 ${mannequin.width} ${mannequin.height}`}
+            aria-hidden="true"
+          >
+            <circle
+              {...mannequin.head}
+              className="fill-[silver] stroke-[gray] stroke-[0.5]"
+              style={fill}
+            />
+            <path
+              d={mannequin.body}
+              className="fill-[silver] stroke-[gray] stroke-[0.5]"
+              style={fill}
+            />
+          </svg>
+        )}
+        {worn.map(({ item, src, placement }) => (
+          <img
+            key={item.id}
+            src={src}
+            alt={nameOf(item)}
+            loading="lazy"
+            className="absolute max-w-none"
+            style={positioned(placement)}
           />
-          <path
-            d={mannequin.body}
-            className="fill-[silver] stroke-[gray] stroke-[0.5]"
-            style={fill}
-          />
-        </svg>
-      )}
-      {worn.map(({ item, src, placement }) => (
-        <img
-          key={item.id}
-          src={src}
-          alt={nameOf(item)}
-          loading="lazy"
-          className="absolute"
-          style={positioned(placement)}
-        />
-      ))}
+        ))}
+      </div>
     </figure>
   );
 }

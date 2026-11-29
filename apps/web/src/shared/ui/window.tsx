@@ -40,8 +40,10 @@ export function Window({
           </div>
         )}
       </div>
+      {/* 98.css gives the body a margin, outside the scrollbar it draws inside: the right
+          padding keeps the content off that scrollbar, as the margin keeps it off the left. */}
       <div
-        className={`window-body flex-1 ${fills ? 'flex min-h-0 flex-col overflow-hidden' : 'overflow-auto'}`}
+        className={`window-body flex-1 ${fills ? 'flex min-h-0 flex-col overflow-hidden' : 'overflow-auto pr-2'}`}
       >
         {parent !== undefined && (
           <button type="button" className="mb-4 self-start" onClick={close}>

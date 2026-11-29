@@ -81,6 +81,7 @@ export function anItem(overrides: Partial<Item> = {}): Item {
     wearCount: 0,
     lastWornAt: null,
     dollFit: null,
+    bodyMarks: null,
     ...overrides,
   };
 }

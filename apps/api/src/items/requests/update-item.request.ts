@@ -1,4 +1,4 @@
-import { dollFitSchema } from '@closet/core';
+import { bodyMarksSchema, dollFitSchema } from '@closet/core';
 import { z } from 'zod';
 import { createItemRequestSchema } from './create-item.request.js';
 
@@ -12,13 +12,16 @@ import { createItemRequestSchema } from './create-item.request.js';
  * schemas keeps every vocabulary and drops the cross-field check, which the service
  * then applies to the merged item instead.
  *
- * It also takes the item's fit on the doll, which only an item that exists can have:
- * null returns the item to auto-fit.
+ * It also takes the item's fit on the doll and the marks of its body, which only an
+ * item that exists can have: null returns the item to auto-fit, or clears the marks.
  */
 export const updateItemRequestSchema = z
   .object(createItemRequestSchema.shape)
   .partial()
-  .extend({ dollFit: dollFitSchema.nullable().optional() })
+  .extend({
+    dollFit: dollFitSchema.nullable().optional(),
+    bodyMarks: bodyMarksSchema.nullable().optional(),
+  })
   .refine((patch) => Object.keys(patch).length > 0, {
     error: 'Give at least one tag to change',
   });

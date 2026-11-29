@@ -1,8 +1,8 @@
-import type { ArchiveReason, DollFit, ItemColor, Visibility } from '@closet/core';
+import type { ArchiveReason, ItemColor, Visibility } from '@closet/core';
 import { ApiError } from '../../shared/api/api-error';
 import { request } from '../../shared/api/client';
 import type { Page } from '../../shared/api/api.interfaces';
-import type { Item, NewItem, UploadTarget } from './wardrobe.interfaces';
+import type { Fitting, Item, NewItem, UploadTarget } from './wardrobe.interfaces';
 import type { ItemQuery, FriendItemQuery } from './wardrobe.interfaces';
 
 /** Fewer than the API's default: every one of these is a whole photograph on a phone. */
@@ -50,9 +50,9 @@ export function setColors(id: string, colors: readonly ItemColor[]): Promise<Ite
   return request<Item>(`/items/${id}`, { method: 'PATCH', body: { colors } });
 }
 
-/** The item's own fit on the doll; null returns it to auto-fit. */
-export function setDollFit(id: string, dollFit: DollFit | null): Promise<Item> {
-  return request<Item>(`/items/${id}`, { method: 'PATCH', body: { dollFit } });
+/** The item's own fit on the doll and the marks of its body; null clears either. */
+export function setFitting(id: string, fitting: Fitting): Promise<Item> {
+  return request<Item>(`/items/${id}`, { method: 'PATCH', body: fitting });
 }
 
 /** `DELETE` is what a client means and archiving is what happens: nothing is destroyed. */

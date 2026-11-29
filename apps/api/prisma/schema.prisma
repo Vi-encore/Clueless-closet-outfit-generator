@@ -91,6 +91,8 @@ model Item {
   photoCutoutKey   String?
   // { x, y, scale, rotation } relative to the doll's anchors
   dollFit          Json?
+  // { left, right }: where the item's body starts and ends across its cut-out
+  bodyMarks        Json?
 
   // An item is archived, never deleted: outfit history and statistics still
   // point at it.

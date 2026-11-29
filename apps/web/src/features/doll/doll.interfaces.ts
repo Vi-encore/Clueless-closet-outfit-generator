@@ -40,16 +40,21 @@ export interface Placement {
   layer: number;
   /** A tilt in degrees, clockwise, about the picture's centre. */
   rotation: number;
+  /**
+   * The point across the frame, in percent, that an item's own fit sizes about and
+   * shifts from: the doll's middle, where auto-fit centred the item or its marked body.
+   */
+  centre: number;
 }
 
 /** What placing reads of a base: its frame's proportions and its lines. */
 export type Frame = Pick<Mannequin, 'width' | 'height' | 'anchors'>;
 
 /** What auto-fit reads of an item: where it is worn, and what it is. */
-export type ItemKind = Pick<Item, 'slot' | 'type'>;
+export type ItemKind = Pick<Item, 'slot' | 'type'> & Partial<Pick<Item, 'bodyMarks'>>;
 
 /** What placing an item reads: its kind, and its own fit if it has one. */
-export type Placeable = Pick<Item, 'slot' | 'type' | 'dollFit'>;
+export type Placeable = Pick<Item, 'slot' | 'type' | 'dollFit'> & Partial<Pick<Item, 'bodyMarks'>>;
 
 /** An item that goes on the doll: its cut-out and where it sits. */
 export interface Fitted {

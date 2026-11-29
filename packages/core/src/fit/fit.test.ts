@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { DOLL_FIT_LIMITS, dollFitSchema } from './fit.constants.js';
+import {
+  BODY_MARKS_GAP,
+  DOLL_FIT_LIMITS,
+  bodyMarksSchema,
+  dollFitSchema,
+} from './fit.constants.js';
 
 const centred = { x: 0, y: 0, scale: 1, rotation: 0 };
 
@@ -33,5 +38,35 @@ describe('dollFitSchema', () => {
 
   it('never makes an item vanish or flip', () => {
     expect(DOLL_FIT_LIMITS.scale[0]).toBeGreaterThan(0);
+  });
+});
+
+describe('bodyMarksSchema', () => {
+  it('takes a body marked from a third to two thirds of the picture', () => {
+    expect(bodyMarksSchema.parse({ left: 0.3, right: 0.7 })).toEqual({ left: 0.3, right: 0.7 });
+  });
+
+  it('takes the whole picture, and nothing past its edges', () => {
+    expect(bodyMarksSchema.safeParse({ left: 0, right: 1 }).success).toBe(true);
+    expect(bodyMarksSchema.safeParse({ left: -0.1, right: 0.5 }).success).toBe(false);
+    expect(bodyMarksSchema.safeParse({ left: 0.5, right: 1.1 }).success).toBe(false);
+  });
+
+  it('refuses marks the wrong way round, naming the right one', () => {
+    const backwards = bodyMarksSchema.safeParse({ left: 0.6, right: 0.4 });
+
+    expect(backwards.success).toBe(false);
+    expect(backwards.error?.issues[0]?.path).toEqual(['right']);
+  });
+
+  it('keeps the marks at least the gap apart', () => {
+    expect(bodyMarksSchema.safeParse({ left: 0.4, right: 0.4 + BODY_MARKS_GAP }).success).toBe(
+      true,
+    );
+    expect(bodyMarksSchema.safeParse({ left: 0.4, right: 0.45 }).success).toBe(false);
+  });
+
+  it('wants both marks', () => {
+    expect(bodyMarksSchema.safeParse({ left: 0.3 }).success).toBe(false);
   });
 });
