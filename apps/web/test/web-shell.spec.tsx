@@ -25,6 +25,16 @@ describe('Requirement: Every screen is a window', () => {
     expect(within(frame).getByRole('heading', { name: uk.signIn.title })).toBeInTheDocument();
   });
 
+  it('keeps a long screen inside the desktop, scrolling its body rather than the page', async () => {
+    renderApp('/sign-in');
+
+    const frame = await screen.findByRole('region', { name: uk.signIn.title });
+
+    // A centred window taller than the desktop would lose its title bar off the top.
+    expect(frame).toHaveClass('md:max-h-full');
+    expect(frame.querySelector('.window-body')).toHaveClass('min-h-0');
+  });
+
   it('Scenario: Closing goes back', async () => {
     const person = userEvent.setup();
     renderApp('/sign-in');
