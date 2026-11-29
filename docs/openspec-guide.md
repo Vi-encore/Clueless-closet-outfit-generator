@@ -241,7 +241,7 @@ A change with no behavior at all (tooling, refactoring, docs only) sets `skip_sp
 ## config.yaml
 
 `openspec/config.yaml` is read every time an artifact is written:
-- `context` — constraints Claude can't see in the code: learning mode, languages, budget, decided stack, privacy rules. Limit: 50 KB.
+- `context` — constraints Claude can't see in the code: languages, budget, decided stack, the way of working, privacy rules, and where to look. Limit: 50 KB, but it is sent with every instruction, so it stays short (about 4 KB) and points to `docs/` and the ADRs instead of restating them. A change's history is not appended to it: `openspec/changes/archive/` already holds every change in full.
 - `rules` — extra rules per artifact (e.g. "design.md = learning pointers, no complete implementations").
 - `operations` — advice for apply / archive.
 

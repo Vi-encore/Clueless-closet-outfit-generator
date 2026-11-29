@@ -11,7 +11,7 @@ pnpm monorepo:
 - `apps/api`: NestJS 12 (ESM), Prisma 7 on PostgreSQL, Socket.IO, photos in S3-compatible storage.
 - `apps/web`: React 19, Vite 8, React Router 8, TanStack Query 5, Tailwind v4 over 98.css.
 
-Background lives in `docs/`, in English. Start with `docs/README.md` and `docs/roadmap.md`, and read `docs/adr/` before proposing something that contradicts a decision. New ADRs use MADR, from `docs/adr/template.md`. `docs/uk/` is a frozen archive: never edit it or use it as a source. `openspec/config.yaml` holds the project's history step by step.
+Background lives in `docs/`, in English. Start with `docs/README.md` and `docs/roadmap.md`, and read `docs/adr/` before proposing something that contradicts a decision. New ADRs use MADR, from `docs/adr/template.md`. `docs/uk/` is a frozen archive: never edit it or use it as a source. `openspec/config.yaml` holds a short context sent with every OpenSpec instruction; a change's history lives in `openspec/changes/archive/`, never appended to that context.
 
 ## Working here
 

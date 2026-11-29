@@ -33,6 +33,8 @@ beforeAll(async () => {
 });
 
 afterEach(() => {
+  // A test that stopped the time (test/clock.ts) gets it back running here.
+  vi.useRealTimers();
   server.resetHandlers();
   // It lives in a module, which outlasts a test the way it outlasts a render.
   setAccessToken(null);
