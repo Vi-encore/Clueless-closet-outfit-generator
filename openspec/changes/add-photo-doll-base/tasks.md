@@ -2,7 +2,7 @@
 
 ## 1. The photo pipeline in `shared`
 
-- [ ] 1.1 Move `features/wardrobe/photo/` to `shared/photo/` with its tests, passing in what it took from the wardrobe. Verify `pnpm test`, the conventions and lint pass with no test changed but its imports
+- [x] 1.1 Move `features/wardrobe/photo/` to `shared/photo/` with its tests, passing in what it took from the wardrobe. Verify `pnpm test`, the conventions and lint pass with no test changed but its imports
 
 ## 2. A photo base in core and the API
 

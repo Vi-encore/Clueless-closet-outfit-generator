@@ -1,5 +1,5 @@
 import { uk } from '../../shared/i18n/uk';
-import { fractionOf } from './photo/photo.utils';
+import { fractionOf } from '../../shared/photo/photo.utils';
 import type { CutoutProgressBarProps } from './wardrobe.interfaces';
 
 /**

@@ -21,7 +21,7 @@ import type {
 } from '@closet/core';
 import type { InfiniteData } from '@tanstack/react-query';
 import type { Page } from '../../shared/api/api.interfaces';
-import type { CutoutProgressState } from './photo/photo.interfaces';
+import type { CutoutProgressState } from '../../shared/photo/photo.interfaces';
 
 /** The part of an item the screens read. The API answers with every column. */
 export interface Item {

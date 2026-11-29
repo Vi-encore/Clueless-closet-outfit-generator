@@ -1,9 +1,9 @@
 import type { ItemColor } from '@closet/core';
 import { useCallback, useRef, useState } from 'react';
 import type { PhotoState } from './wardrobe.interfaces';
-import { NO_CUTOUT_PROGRESS } from './photo/photo.constants';
-import type { CutoutProgressState } from './photo/photo.interfaces';
-import { colorsOf, cutOut, readPhoto, turn } from './photo/prepare';
+import { NO_CUTOUT_PROGRESS } from '../../shared/photo/photo.constants';
+import type { CutoutProgressState } from '../../shared/photo/photo.interfaces';
+import { colorsOf, cutOut, readPhoto, turn } from '../../shared/photo/prepare';
 import {
   cutoutEnded,
   cutoutProgress,
@@ -11,7 +11,7 @@ import {
   cutoutUnfit,
   failureOf,
   forgetCutoutUnfit,
-} from './photo/photo.utils';
+} from '../../shared/photo/photo.utils';
 
 /**
  * The new item's photograph, from the file chosen to the images that will be sent.
