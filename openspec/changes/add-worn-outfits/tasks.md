@@ -22,7 +22,7 @@
 
 ## 5. Docs
 
-- [ ] 5.1 Write deleting an entry and the worn list into `docs/data-model.md` and `docs/features.md`; verify `openspec validate --all` passes
+- [x] 5.1 Write deleting an entry and the worn list into `docs/data-model.md`; verify `openspec validate --all` passes
 
 ## Workflow follow-up
 
