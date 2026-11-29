@@ -26,7 +26,7 @@
 
 ## 6. Docs
 
-- [ ] 6.1 Write the photo base as built into `docs/try-on.md` and `docs/data-model.md`, and tick step 14 in `docs/roadmap.md`; verify `openspec validate --all` passes
+- [x] 6.1 Write the photo base as built into `docs/try-on.md` and `docs/data-model.md`, and tick step 14 in `docs/roadmap.md`; verify `openspec validate --all` passes
 
 ## Workflow follow-up
 
