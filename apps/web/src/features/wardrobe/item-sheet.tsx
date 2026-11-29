@@ -32,6 +32,11 @@ export function ItemSheet({ item }: ItemSheetProps) {
           {item.status !== 'archived' && <RecutPhoto item={item} />}
           {item.status !== 'archived' && <ItemColors item={item} />}
           <SharingSwitch item={item} />
+          {item.status !== 'archived' && item.cutoutUrl !== null && item.slot !== 'accessory' && (
+            <Link to={`/wardrobe/${item.id}/fit`} className="secondary self-start">
+              {uk.fit.open}
+            </Link>
+          )}
           {item.status !== 'archived' && (
             // A path rather than an import: the wardrobe does not reach into the outfits.
             <Link to={`/outfits?with=${item.id}`} className="secondary self-start">

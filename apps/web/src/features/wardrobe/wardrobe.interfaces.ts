@@ -1,5 +1,6 @@
 import type {
   ArchiveReason,
+  DollFit,
   FabricType,
   Fit,
   ItemColor,
@@ -58,6 +59,8 @@ export interface Item {
   /** How many days it was recorded as worn, and the last moment it was; null for never. */
   wearCount: number;
   lastWornAt: string | null;
+  /** Where its owner fitted it on the doll by hand; null for auto-fit. */
+  dollFit: DollFit | null;
 }
 
 /** One line of a composition as the form holds it, before it is a number. */
@@ -290,6 +293,17 @@ export type ItemPages = InfiniteData<Page<Item>, string | undefined>;
 
 export interface ItemSheetProps {
   item: Item;
+}
+
+export interface FitEditorProps {
+  /** The item being fitted; its stored fit is where the draft starts. */
+  item: Item;
+}
+
+/** Where a pointer was when it last moved the item, in the page's pixels. */
+export interface DragPoint {
+  x: number;
+  y: number;
 }
 
 export interface SharingSwitchProps {

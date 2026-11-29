@@ -371,7 +371,7 @@ describe('Requirement: Every doll stands on the chosen base', () => {
     await waitFor(() =>
       expect(figure.querySelector('path')?.getAttribute('d')).toBe(measured.body),
     );
-    const bottom = autoFit('bottom', measured.anchors);
+    const bottom = autoFit(jeans, measured.anchors);
     if (bottom === null) {
       throw new Error('a bottom has a place');
     }

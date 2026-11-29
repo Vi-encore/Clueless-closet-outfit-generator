@@ -80,6 +80,7 @@ export function anItem(overrides: Partial<Item> = {}): Item {
     notes: null,
     wearCount: 0,
     lastWornAt: null,
+    dollFit: null,
     ...overrides,
   };
 }

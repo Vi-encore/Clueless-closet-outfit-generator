@@ -1,4 +1,4 @@
-import type { ArchiveReason, ItemColor, Visibility } from '@closet/core';
+import type { ArchiveReason, DollFit, ItemColor, Visibility } from '@closet/core';
 import { ApiError } from '../../shared/api/api-error';
 import { request } from '../../shared/api/client';
 import type { Page } from '../../shared/api/api.interfaces';
@@ -48,6 +48,11 @@ export function setVisibility(id: string, visibility: Visibility): Promise<Item>
 /** The item's colours as the person set them; an empty list leaves it with none. */
 export function setColors(id: string, colors: readonly ItemColor[]): Promise<Item> {
   return request<Item>(`/items/${id}`, { method: 'PATCH', body: { colors } });
+}
+
+/** The item's own fit on the doll; null returns it to auto-fit. */
+export function setDollFit(id: string, dollFit: DollFit | null): Promise<Item> {
+  return request<Item>(`/items/${id}`, { method: 'PATCH', body: { dollFit } });
 }
 
 /** `DELETE` is what a client means and archiving is what happens: nothing is destroyed. */
