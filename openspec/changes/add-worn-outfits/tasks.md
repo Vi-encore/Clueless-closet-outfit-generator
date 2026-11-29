@@ -2,8 +2,8 @@
 
 ## 1. Deleting a diary entry (API)
 
-- [ ] 1.1 Claude writes "A diary entry is deleted by its owner" in `apps/api/test/diary.db-spec.ts`; verify it fails
-- [ ] 1.2 Add `DELETE /diary/:id` with the recount and the photo removed. Verify the group's tests and `test:db` pass
+- [x] 1.1 Claude writes "A diary entry is deleted by its owner" in `apps/api/test/diary.db-spec.ts`; verify it fails
+- [x] 1.2 Add `DELETE /diary/:id` with the recount and the photo removed. Verify the group's tests and `test:db` pass
 
 ## 2. Worn outfits (API)
 

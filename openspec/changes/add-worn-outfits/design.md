@@ -27,9 +27,9 @@ See proposal.md for why.
 2. Delete the `WearLog`.
 3. For each item, recompute its counts from what remains rather than decrementing blindly. A blind decrement would drift if the counts were ever out of step.
    - `wearCount` = the number of remaining `WearLog` rows of this owner whose outfit contains the item.
-   - `lastWornAt` = the latest `createdAt` among those rows, or null.
+   - `lastWornAt` = the start of the latest `date` among those rows, or null. The time of that wear is not kept, and the day is what the statistics read.
 
-   This is one `groupBy` over `WearLog` joined through `OutfitItem`, or a small raw query, for the outfit's few items.
+   This is one `aggregate` per item over `WearLog`, filtered through the outfit's items, for the outfit's few items.
 
 After the transaction, the entry's photo is removed from storage. It comes after, never before, as for items. The route answers 204.
 
