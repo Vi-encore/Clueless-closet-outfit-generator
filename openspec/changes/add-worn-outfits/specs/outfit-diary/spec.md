@@ -12,7 +12,7 @@ The API SHALL answer `DELETE /diary/:id` by removing the signed-in person's own 
 - **AND** the day has no entry, the photo is gone from storage, and the outfit can still be read
 
 #### Scenario: The counts follow
-- **GIVEN** an item worn on two days in two outfits
+- **GIVEN** an item worn on two days
 - **WHEN** the later entry is deleted
 - **THEN** the item's wear count is 1
 - **AND** its last worn moment is the earlier wear

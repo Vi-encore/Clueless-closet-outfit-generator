@@ -6,7 +6,7 @@ import { Desktop } from '../features/desktop';
 import { Diary, DiaryDay } from '../features/diary';
 import { MyDoll } from '../features/doll';
 import { Friends, FriendWardrobe } from '../features/friends';
-import { OutfitScreen, Outfits, SavedOutfits } from '../features/outfits';
+import { OutfitScreen, Outfits, SavedOutfits, WornOutfits } from '../features/outfits';
 import { Stats } from '../features/stats';
 import { ItemCard, ItemFit, NewItem, Wardrobe } from '../features/wardrobe';
 import { createQueryClient } from '../shared/api/query-client';
@@ -44,6 +44,7 @@ export function App() {
                 <Route path="wardrobe/:id/fit" element={<ItemFit />} />
                 <Route path="outfits" element={<Outfits />} />
                 <Route path="outfits/saved" element={<SavedOutfits />} />
+                <Route path="outfits/worn" element={<WornOutfits />} />
                 <Route path="outfits/:id" element={<OutfitScreen />} />
                 <Route path="diary" element={<Diary />} />
                 <Route path="diary/:date" element={<DiaryDay />} />

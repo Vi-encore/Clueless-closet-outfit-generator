@@ -1,11 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type ChangeEvent } from 'react';
 import { uk } from '../../shared/i18n/uk';
+import { ConfirmDialog } from '../../shared/ui/confirm-dialog';
 import { ErrorDialog } from '../../shared/ui/error-dialog';
 import { DollFigure } from '../doll';
-import { PhotoPreview } from '../wardrobe';
-import { saveEntry } from './diary.api';
-import { NOTE_LIMIT, diaryKeys } from './diary.constants';
+import { itemKeys, PhotoPreview } from '../wardrobe';
+import { deleteEntry, saveEntry } from './diary.api';
+import { COUNTED_FROM_DAYS, NOTE_LIMIT, diaryKeys } from './diary.constants';
 import type { DiaryEntry, EntryEditorProps } from './diary.interfaces';
 import { monthOf, photoChange } from './diary.utils';
 import { useDayPhoto } from './use-day-photo';
@@ -29,6 +30,22 @@ export function EntryEditor({ entry }: EntryEditorProps) {
       void queryClient.invalidateQueries({ queryKey: diaryKeys.memories() });
       setNote(answer.note ?? '');
       reset();
+    },
+  });
+  const [asking, setAsking] = useState(false);
+  const deleting = useMutation({
+    mutationFn: () => deleteEntry(entry.id),
+    onSuccess: () => {
+      queryClient.setQueryData<DiaryEntry[]>(diaryKeys.month(monthOf(entry.date)), (days) =>
+        days?.filter((day) => day.id !== entry.id),
+      );
+      // Everything counted from the days: the memories, the items' wear, the statistics,
+      // the worn outfits.
+      void queryClient.invalidateQueries({ queryKey: diaryKeys.memories() });
+      void queryClient.invalidateQueries({ queryKey: itemKeys.all });
+      for (const queryKey of COUNTED_FROM_DAYS) {
+        void queryClient.invalidateQueries({ queryKey });
+      }
     },
   });
   const tooLong = note.trim().length > NOTE_LIMIT;
@@ -94,7 +111,29 @@ export function EntryEditor({ entry }: EntryEditorProps) {
           {uk.diary.save}
         </button>
         {saving.isSuccess && <output>{uk.diary.saved}</output>}
+        <button
+          type="button"
+          className="self-start"
+          disabled={deleting.isPending}
+          onClick={() => setAsking(true)}
+        >
+          {uk.diary.deleteEntry}
+        </button>
       </form>
+      {asking && (
+        <ConfirmDialog
+          message={uk.diary.confirmDelete}
+          confirmLabel={uk.diary.deleteEntry}
+          onConfirm={() => {
+            setAsking(false);
+            deleting.mutate();
+          }}
+          onCancel={() => setAsking(false)}
+        />
+      )}
+      {deleting.isError && (
+        <ErrorDialog message={uk.diary.deleteFailed} onClose={() => deleting.reset()} />
+      )}
       {saving.isError && (
         <ErrorDialog message={uk.diary.saveFailed} onClose={() => saving.reset()} />
       )}

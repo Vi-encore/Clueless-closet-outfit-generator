@@ -16,3 +16,10 @@ export const MONTH_TITLE = new Intl.DateTimeFormat('uk-UA', {
   year: 'numeric',
   timeZone: 'UTC',
 });
+
+/**
+ * What a deleted day changes beyond the diary, by the first part of each key: the
+ * statistics and the worn outfits are counted from the days. The items' own key comes from
+ * the wardrobe, which exports it.
+ */
+export const COUNTED_FROM_DAYS = [['stats'], ['outfits']] as const;

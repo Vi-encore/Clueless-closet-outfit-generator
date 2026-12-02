@@ -5,6 +5,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { createDatabaseApp } from './create-app.js';
 import type {
+  WornPage,
   Account,
   GenerateBody,
   ItemSeed,
@@ -363,5 +364,97 @@ describe('Requirement: Wearing an outfit is recorded once a day', () => {
     expect(await prisma.wearLog.count()).toBe(1);
     const items = await prisma.item.findMany({ where: { ownerId: cher.id } });
     expect(items.map((item) => item.wearCount)).toEqual([1, 1]);
+  });
+});
+
+describe('Requirement: Worn outfits are listed, the latest first', () => {
+  /** Three different outfits of the same person, through the generator. */
+  async function threeOutfits(account: Account): Promise<[OutfitBody, OutfitBody, OutfitBody]> {
+    await addItem(account, { slot: 'top', type: 'blouse' });
+    await addItem(account, { slot: 'bottom', type: 'trousers' });
+    await addItem(account, { slot: 'bottom', type: 'skirt' });
+    await addItem(account, { slot: 'bottom', type: 'jeans' });
+    const outfits: OutfitBody[] = [];
+    for (let i = 0; i < 3; i++) {
+      outfits.push(
+        await generated(account, { occasion: 'casual', seen: outfits.map((o) => o.id) }),
+      );
+    }
+    const [one, two, three] = outfits;
+    if (one === undefined || two === undefined || three === undefined) {
+      throw new Error('Too few outfits');
+    }
+    return [one, two, three];
+  }
+
+  /** A day in the diary, written straight: the API records only today. */
+  function wornOn(account: Account, outfitId: string, date: string) {
+    return prisma.wearLog.create({
+      data: { ownerId: account.id, outfitId, date: new Date(`${date}T00:00:00Z`) },
+    });
+  }
+
+  it('Scenario: The worn list', async () => {
+    const cher = await register('cher');
+    const dionne = await register('dionne');
+    const [first, second] = await threeOutfits(cher);
+    await wornOn(cher, first.id, '2026-11-01');
+    await wornOn(cher, first.id, '2026-11-10');
+    await wornOn(cher, second.id, '2026-11-05');
+    const theirs = await anOutfit(dionne);
+    await wornOn(dionne, theirs.id, '2026-11-20');
+
+    const response = await call(cher, 'get', '/outfits/worn');
+
+    expect(response.status).toBe(200);
+    const page = response.body as WornPage;
+    expect(
+      page.items.map(({ id, wornTimes, lastWornOn }) => ({ id, wornTimes, lastWornOn })),
+    ).toEqual([
+      { id: first.id, wornTimes: 2, lastWornOn: '2026-11-10' },
+      { id: second.id, wornTimes: 1, lastWornOn: '2026-11-05' },
+    ]);
+    expect(page.items[0]?.items).toHaveLength(2);
+    expect(page.nextCursor).toBeNull();
+  });
+
+  it('Scenario: Not worn, not listed', async () => {
+    const cher = await register('cher');
+    const [, , never] = await threeOutfits(cher);
+    await call(cher, 'put', `/outfits/${never.id}/save`);
+
+    const page = (await call(cher, 'get', '/outfits/worn')).body as WornPage;
+
+    expect(page.items).toEqual([]);
+  });
+
+  it('Scenario: Paged', async () => {
+    const cher = await register('cher');
+    const [first, second, third] = await threeOutfits(cher);
+    await wornOn(cher, first.id, '2026-11-10');
+    // Two worn the same day: the order between them must hold across a page boundary.
+    await wornOn(cher, second.id, '2026-11-05');
+    await wornOn(cher, third.id, '2026-11-05');
+
+    const seen: string[] = [];
+    let cursor: string | null = null;
+    do {
+      const query: string = cursor === null ? '?limit=1' : `?limit=1&cursor=${cursor}`;
+      const page = (await call(cher, 'get', `/outfits/worn${query}`)).body as WornPage;
+      seen.push(...page.items.map(({ id }) => id));
+      cursor = page.nextCursor;
+    } while (cursor !== null);
+
+    expect(seen).toHaveLength(3);
+    expect(new Set(seen).size).toBe(3);
+    expect(seen[0]).toBe(first.id);
+  });
+
+  it('refuses a cursor it did not give', async () => {
+    const cher = await register('cher');
+
+    const response = await call(cher, 'get', '/outfits/worn?cursor=nonsense');
+
+    expect(response.status).toBe(400);
   });
 });

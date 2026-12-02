@@ -30,7 +30,10 @@ export function OutfitActions({ outfit }: OutfitPanelProps) {
   });
   const wearing = useMutation({
     mutationFn: () => wearOutfit(outfit.id),
-    onSuccess: (record) => setWornOn(record.date),
+    onSuccess: (record) => {
+      setWornOn(record.date);
+      void queryClient.invalidateQueries({ queryKey: outfitKeys.worn() });
+    },
   });
   const failed = [reacting, saving, wearing].find((mutation) => mutation.isError);
 

@@ -112,7 +112,7 @@ The database stores codes (`blouse`, `viscose`); the Ukrainian labels live in th
 | `status` | `available`, `laundry`, `archived` (later — `wishlist` for the pre-purchase check) | manual |
 | `archivedReason`, `archivedAt` | Worn out, given away, sold, damaged | manual |
 | `visibility` | `private` (default) / `friends` | manual |
-| `wearCount`, `lastWornAt` | Updated together with `WearLog` | auto |
+| `wearCount`, `lastWornAt` | Updated together with `WearLog`: counted up on a wear, recounted when a diary day is deleted | auto |
 | `aiSuggestion`, `taggingVersion` | What the model suggested (JSON) — to assess auto-tagging quality | auto |
 | `notes` | Free-form note | manual |
 | `createdAt`, `updatedAt` | | auto |
@@ -169,6 +169,9 @@ A person can only be found by their exact `username` — there's no public user 
 | `Outfit` | `id`, `ownerId`, `occasion` (an `OCCASIONS` code; a nullable `occasionId` joins it when custom occasions arrive), `score`, `breakdown` (JSON — per-component scores), `reaction` (`like` / `dislike` / null), `savedAt`, `createdAt` |
 | `OutfitItem` | `outfitId`, `itemId`, `slot` |
 
+- `GET /outfits/saved` answers the saved outfits, newest first, a page at a time.
+- `GET /outfits/worn` answers the outfits with at least one `WearLog`, the most recently worn first, each with `wornTimes` (how many days) and `lastWornOn` (the last, `YYYY-MM-DD`). The wear records are grouped whole and paged in memory, since one person's worn outfits are a few hundred at most; the cursor is the last outfit's id.
+
 ## WearLog
 
 `id`, `ownerId`, `outfitId`, `date`, `photoKey?` (a photo of yourself in the outfit — the diary), `note?`. If a combination that wasn't generated is worn, an `Outfit` (without a `score`) is still created for it.
@@ -181,6 +184,7 @@ The diary reads these records as days, only ever the owner's own:
 - `GET /diary/memories` answers the records of the same day a year and a month ago, in the person's time zone, each marked `year` or `month`. A day the month before never had (31 March) has no month memory.
 - `PATCH /diary/:id` sets or clears the note (trimmed, at most 2000 characters) and the photo. A replaced or cleared photo is removed from storage.
 - `POST /diary/upload-url` issues an upload URL for the photo.
+- `DELETE /diary/:id` takes a day out of the diary, as if the outfit had not been worn that day. Each of the outfit's items is recounted from the wear that remains: `wearCount` is the number of remaining records with it, and `lastWornAt` the start of the latest remaining day, or null. The outfit is kept, and the day's photo is removed from storage afterwards.
 
 Photos are kept in two folders. An item's photo is under `items/<ownerId>/`, and a diary photo under `diary/<ownerId>/`. A key is accepted only by the folder it was issued for and only from the person it names, so a photo of a person can never become an item's photo, which friends may see.
 

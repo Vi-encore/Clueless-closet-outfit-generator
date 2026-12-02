@@ -39,6 +39,12 @@ export interface WearRecord {
 
 export type OutfitPages = InfiniteData<Page<Outfit>, string | undefined>;
 
+/** An outfit that was worn: how many days it was, and the last of them, `YYYY-MM-DD`. */
+export interface WornOutfit extends Outfit {
+  wornTimes: number;
+  lastWornOn: string;
+}
+
 export interface OutfitPanelProps {
   outfit: Outfit;
 }

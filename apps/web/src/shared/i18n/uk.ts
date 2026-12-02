@@ -447,6 +447,11 @@ export const uk = {
     savedEmpty: 'Збережених образів поки немає.',
     more: 'Показати ще',
     savedOutfit: (occasion: string, date: string) => `${occasion}, ${date}`,
+    toWorn: 'Вдягнуті образи',
+    worn: 'Вдягнуті образи',
+    wornEmpty: 'Ви ще не записували, що вдягали. Натисніть «Ношу сьогодні» під образом.',
+    wornOutfit: (occasion: string, date: string, times: number) =>
+      `${occasion}: востаннє ${date}, ${times} ${pluralUk(times, 'раз', 'рази', 'разів')}`,
   },
   diary: {
     title: 'Щоденник',
@@ -465,6 +470,10 @@ export const uk = {
     save: 'Зберегти',
     saved: 'Збережено.',
     saveFailed: 'Не вдалося зберегти. Спробуйте ще раз.',
+    deleteEntry: 'Видалити запис',
+    confirmDelete:
+      'Видалити цей запис зі щоденника? Образ лишиться, а речі ніби й не вдягали того дня.',
+    deleteFailed: 'Не вдалося видалити запис. Спробуйте ще раз.',
     nothing: 'Цього дня нічого не записано.',
     memories: 'Спогади',
     /** By the kind of memory the API answers. */
