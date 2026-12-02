@@ -6,7 +6,7 @@ import type { PageQuery } from '../pagination.constants.js';
 import type { Page } from '../pagination.interfaces.js';
 import { isUniqueViolation } from '../prisma/errors.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { asDateColumn, calendarDateIn } from './calendar-date.js';
+import { asDateColumn, calendarDateIn, fromDateColumn } from './calendar-date.js';
 import { reactionSchema } from './requests/reaction.request.js';
 import type { GenerateOutfitRequest } from './requests/generate-outfit.request.js';
 import type { Reaction } from './requests/reaction.request.js';
@@ -17,6 +17,7 @@ import type {
   ScoreOutfitResponse,
   StoredOutfit,
   WearLogView,
+  WornOutfitView,
 } from './outfits.interfaces.js';
 import { WITH_ITEMS, breakdownSchema, occasionCodeSchema } from './outfits.constants.js';
 import { outfitItemsOf, slotRank, wearLogView } from './outfits.utils.js';
@@ -104,6 +105,61 @@ export class OutfitsService {
     const page = toPage(rows, query.limit);
 
     return { ...page, items: await Promise.all(page.items.map((row) => this.describe(row))) };
+  }
+
+  /**
+   * The person's outfits that were worn, the most recently worn first, each with how many
+   * days it was worn and the last. Grouped from the diary, which `groupBy` cannot page, so
+   * the groups are read whole - one person's worn outfits are a few hundred at most - and
+   * paged here; the cursor is the last outfit a page ended with.
+   */
+  async listWorn(ownerId: string, query: PageQuery): Promise<Page<WornOutfitView>> {
+    const groups = await this.prisma.wearLog.groupBy({
+      by: ['outfitId'],
+      where: { ownerId },
+      _count: { _all: true },
+      _max: { date: true },
+    });
+    const ordered = groups
+      .map(({ outfitId, _count, _max }) => ({
+        outfitId,
+        wornTimes: _count._all,
+        last: _max.date ?? new Date(0),
+      }))
+      .sort((a, b) => b.last.getTime() - a.last.getTime() || b.outfitId.localeCompare(a.outfitId));
+    const start =
+      query.cursor === undefined
+        ? 0
+        : ordered.findIndex(({ outfitId }) => outfitId === query.cursor) + 1;
+    const slice =
+      start === 0 && query.cursor !== undefined
+        ? []
+        : ordered.slice(start, start + query.limit + 1);
+    const page = slice.slice(0, query.limit);
+    const rows = await this.prisma.outfit.findMany({
+      where: { id: { in: page.map(({ outfitId }) => outfitId) }, ownerId },
+      include: WITH_ITEMS,
+    });
+    const byId = new Map(rows.map((row) => [row.id, row]));
+    const items = await Promise.all(
+      page.flatMap(({ outfitId, wornTimes, last }) => {
+        const row = byId.get(outfitId);
+        return row === undefined
+          ? []
+          : [
+              this.describe(row).then((view) => ({
+                ...view,
+                wornTimes,
+                lastWornOn: fromDateColumn(last),
+              })),
+            ];
+      }),
+    );
+
+    return {
+      items,
+      nextCursor: slice.length > query.limit ? (page.at(-1)?.outfitId ?? null) : null,
+    };
   }
 
   /** Sets the reaction, or takes it back with null. Setting the same one again is harmless. */

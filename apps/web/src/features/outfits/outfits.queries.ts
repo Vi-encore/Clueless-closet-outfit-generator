@@ -1,7 +1,7 @@
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
 import { nextPage } from '../../shared/api/pages';
-import { findOutfit, listSavedOutfits } from './outfits.api';
-import type { Outfit } from './outfits.interfaces';
+import { findOutfit, listSavedOutfits, listWornOutfits } from './outfits.api';
+import type { Outfit, WornOutfit } from './outfits.interfaces';
 import { outfitKeys } from './outfits.constants';
 
 /**
@@ -28,5 +28,16 @@ export function savedOutfitsQuery() {
     queryFn: ({ pageParam }) => listSavedOutfits(pageParam),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: nextPage<Outfit>,
+  });
+}
+
+/** The worn outfits, a page at a time; asked for again when an outfit is worn or a day deleted. */
+export function wornOutfitsQuery() {
+  return infiniteQueryOptions({
+    queryKey: outfitKeys.worn(),
+    queryFn: ({ pageParam }) => listWornOutfits(pageParam),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: nextPage<WornOutfit>,
+    staleTime: FRESH_FOR,
   });
 }

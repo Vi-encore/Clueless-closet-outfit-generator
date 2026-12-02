@@ -1,4 +1,15 @@
-import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 import type { AccountView } from '../auth/auth.interfaces.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import type { UploadTarget } from '../storage/storage.interfaces.js';
@@ -48,5 +59,15 @@ export class DiaryController {
     @Body({ schema: updateEntryRequestSchema }) body: UpdateEntryRequest,
   ): Promise<DiaryEntry> {
     return this.diary.update(user.id, id, body);
+  }
+
+  /** 204: the day is gone, and there is nothing of it left to answer with. */
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  remove(
+    @CurrentUser() user: AccountView,
+    @Param('id', { schema: diaryEntryIdSchema }) id: string,
+  ): Promise<void> {
+    return this.diary.remove(user.id, id);
   }
 }

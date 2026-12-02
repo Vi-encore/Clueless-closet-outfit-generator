@@ -54,7 +54,7 @@ async function register(username: string): Promise<Account> {
   return { id: created.body.id, token: signedIn.body.accessToken };
 }
 
-function call(account: Account, method: 'get' | 'post' | 'patch', path: string) {
+function call(account: Account, method: 'get' | 'post' | 'patch' | 'delete', path: string) {
   return request(app.getHttpServer())[method](path).set('Authorization', `Bearer ${account.token}`);
 }
 
@@ -267,5 +267,70 @@ describe('Requirement: Memories are of the same day a year and a month ago', () 
     await wornOn(dionne, await anOutfit(dionne), '2025-11-22');
 
     expect(await memoriesOf(cher)).toEqual([]);
+  });
+});
+
+describe('Requirement: A diary entry is deleted by its owner', () => {
+  /** The owner's items, as the API stores their wear. */
+  const itemsOf = (account: Account) =>
+    prisma.item.findMany({
+      where: { ownerId: account.id },
+      select: { wearCount: true, lastWornAt: true },
+    });
+
+  it('Scenario: Deleted', async () => {
+    const today = await wornToday(cher);
+    const key = await keyFrom(cher, '/diary/upload-url');
+    await call(cher, 'patch', `/diary/${today.id}`).send({ photoKey: key });
+    const remove = vi.spyOn(app.get(StorageService), 'remove');
+
+    const response = await call(cher, 'delete', `/diary/${today.id}`);
+
+    expect(response.status).toBe(204);
+    expect((await call(cher, 'get', '/diary?month=2026-11')).body).toEqual([]);
+    expect(remove).toHaveBeenCalledWith(key);
+    expect((await call(cher, 'get', `/outfits/${today.outfitId}`)).status).toBe(200);
+  });
+
+  it('Scenario: The counts follow', async () => {
+    const today = await wornToday(cher);
+    // An earlier day, written straight as the API records only today, and counted with it.
+    await wornOn(cher, today.outfitId, '2026-11-20');
+    await prisma.item.updateMany({ where: { ownerId: cher.id }, data: { wearCount: 2 } });
+
+    await call(cher, 'delete', `/diary/${today.id}`);
+
+    for (const item of await itemsOf(cher)) {
+      expect(item.wearCount).toBe(1);
+      expect(item.lastWornAt?.toISOString().slice(0, 10)).toBe('2026-11-20');
+    }
+  });
+
+  it('Scenario: The only wear', async () => {
+    const today = await wornToday(cher);
+
+    await call(cher, 'delete', `/diary/${today.id}`);
+
+    for (const item of await itemsOf(cher)) {
+      expect(item.wearCount).toBe(0);
+      expect(item.lastWornAt).toBeNull();
+    }
+  });
+
+  it("Scenario: Somebody else's entry", async () => {
+    const dionne = await register('dionne');
+    const today = await wornToday(cher);
+
+    const response = await call(dionne, 'delete', `/diary/${today.id}`);
+
+    expect(response.status).toBe(404);
+    expect(await prisma.wearLog.count({ where: { id: today.id } })).toBe(1);
+  });
+
+  it('answers 404 for an entry that is not there, and 400 for an id that is not one', async () => {
+    expect((await call(cher, 'delete', '/diary/00000000-0000-4000-8000-000000000000')).status).toBe(
+      404,
+    );
+    expect((await call(cher, 'delete', '/diary/not-an-id')).status).toBe(400);
   });
 });

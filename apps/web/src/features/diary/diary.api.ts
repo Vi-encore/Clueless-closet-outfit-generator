@@ -58,3 +58,8 @@ export async function saveEntry(id: string, { note, photo }: EntryChanges): Prom
 
   return request<DiaryEntry>(`/diary/${id}`, { method: 'PATCH', body });
 }
+
+/** Takes a day out of the diary; the API puts the items' wear counts back. */
+export function deleteEntry(id: string): Promise<void> {
+  return request<void>(`/diary/${id}`, { method: 'DELETE' });
+}

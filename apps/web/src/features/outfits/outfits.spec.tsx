@@ -309,3 +309,62 @@ describe('Requirement: Saved outfits can be found again', () => {
     expect(await screen.findByRole('region', { name: uk.notFound.title })).toBeInTheDocument();
   });
 });
+
+describe('Requirement: Worn outfits can be found again', () => {
+  const work = {
+    ...anOutfit({ id: 'work-outfit', occasion: 'work' }),
+    wornTimes: 3,
+    lastWornOn: '2026-11-20',
+  };
+  const party = {
+    ...anOutfit({ id: 'party-outfit', occasion: 'party' }),
+    wornTimes: 1,
+    lastWornOn: '2026-11-02',
+  };
+
+  it('Scenario: The worn list', async () => {
+    const person = userEvent.setup();
+    signedIn();
+    server.use(
+      http.get(`${API}/outfits/worn`, () =>
+        HttpResponse.json({ items: [work, party], nextCursor: null }),
+      ),
+      http.get(`${API}/outfits/${party.id}`, () => HttpResponse.json(party)),
+    );
+    renderApp('/outfits/worn');
+
+    const list = await screen.findByRole('list', { name: uk.outfits.worn });
+    expect(within(list).getAllByRole('link')).toHaveLength(2);
+    expect(
+      within(list).getByText(uk.outfits.wornOutfit(uk.occasions.work, '20.11.2026', 3)),
+    ).toBeInTheDocument();
+    await person.click(within(list).getByRole('link', { name: new RegExp(uk.occasions.party) }));
+
+    expect(await screen.findByRole('figure', { name: uk.outfits.doll })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: uk.outfits.wear })).toBeInTheDocument();
+  });
+
+  it('Scenario: Nothing worn yet', async () => {
+    signedIn();
+    server.use(
+      http.get(`${API}/outfits/worn`, () => HttpResponse.json({ items: [], nextCursor: null })),
+    );
+    renderApp('/outfits/worn');
+
+    expect(await screen.findByText(uk.outfits.wornEmpty)).toBeInTheDocument();
+  });
+
+  it('is reached from the outfits screen, beside the saved ones', async () => {
+    const person = userEvent.setup();
+    signedIn();
+    server.use(
+      http.get(`${API}/outfits/worn`, () => HttpResponse.json({ items: [work], nextCursor: null })),
+    );
+    renderApp('/outfits');
+
+    expect(await screen.findByRole('link', { name: uk.outfits.toSaved })).toBeInTheDocument();
+    await person.click(screen.getByRole('link', { name: uk.outfits.toWorn }));
+
+    expect(await screen.findByRole('list', { name: uk.outfits.worn })).toBeInTheDocument();
+  });
+});

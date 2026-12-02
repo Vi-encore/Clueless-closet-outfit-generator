@@ -27,6 +27,7 @@ import type {
   OutfitView,
   ScoreOutfitResponse,
   WearLogView,
+  WornOutfitView,
 } from './outfits.interfaces.js';
 import { outfitIdSchema } from './outfits.constants.js';
 
@@ -68,6 +69,15 @@ export class OutfitsController {
     @Query({ schema: pageQuerySchema }) query: PageQuery,
   ): Promise<Page<OutfitView>> {
     return this.outfits.listSaved(user.id, query);
+  }
+
+  /** Declared before `:id`, as `saved` is. */
+  @Get('worn')
+  listWorn(
+    @CurrentUser() user: AccountView,
+    @Query({ schema: pageQuerySchema }) query: PageQuery,
+  ): Promise<Page<WornOutfitView>> {
+    return this.outfits.listWorn(user.id, query);
   }
 
   @Get(':id')

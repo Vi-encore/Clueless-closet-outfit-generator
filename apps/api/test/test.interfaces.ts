@@ -6,6 +6,7 @@ import type {
   GenerateResponse,
   OutfitView,
   WearLogView,
+  WornOutfitView,
 } from '../src/outfits/outfits.interfaces.js';
 import type { Page } from '../src/pagination.interfaces.js';
 import type { StatsView, UnwornItem } from '../src/stats/stats.interfaces.js';
@@ -101,6 +102,7 @@ export type Json<T> = T extends { toJSON(): infer Wire }
 
 export type OutfitBody = Json<OutfitView>;
 export type OutfitPage = Json<Page<OutfitView>>;
+export type WornPage = Json<Page<WornOutfitView>>;
 export type GenerateBody = Json<GenerateResponse>;
 export type WearLogBody = Json<WearLogView>;
 export type DiaryEntryBody = Json<DiaryEntry>;

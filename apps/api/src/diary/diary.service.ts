@@ -102,6 +102,46 @@ export class DiaryService {
     return this.describe(updated);
   }
 
+  /**
+   * Takes a day out of the diary, as if the outfit had not been worn that day. Each of the
+   * outfit's items is recounted from the wear that remains, rather than counted down: the
+   * count is then right even if it had drifted, and the last wear can be found again. The
+   * outfit itself stays: it may be saved, or worn on another day. Its photo is removed after
+   * the day is gone, never before, as a replaced photo is.
+   */
+  async remove(ownerId: string, id: string): Promise<void> {
+    const entry = await this.prisma.wearLog.findFirst({
+      where: { id, ownerId },
+      select: { photoKey: true, outfit: { select: { items: { select: { itemId: true } } } } },
+    });
+
+    if (!entry) {
+      throw new NotFoundException('No such day in the diary');
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.wearLog.delete({ where: { id } });
+
+      for (const { itemId } of entry.outfit.items) {
+        const left = await tx.wearLog.aggregate({
+          where: { ownerId, outfit: { items: { some: { itemId } } } },
+          _count: true,
+          _max: { date: true },
+        });
+
+        await tx.item.updateMany({
+          where: { id: itemId, ownerId },
+          // The day it was last worn, at its start: the time of that wear is not kept.
+          data: { wearCount: left._count, lastWornAt: left._max.date },
+        });
+      }
+    });
+
+    if (entry.photoKey !== null) {
+      await this.storage.remove(entry.photoKey);
+    }
+  }
+
   private async describe(row: StoredEntry): Promise<DiaryEntry> {
     return {
       id: row.id,

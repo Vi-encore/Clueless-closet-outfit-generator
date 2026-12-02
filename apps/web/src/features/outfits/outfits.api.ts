@@ -6,6 +6,7 @@ import type {
   Outfit,
   Reaction,
   WearRecord,
+  WornOutfit,
 } from './outfits.interfaces';
 
 /** Each one of these is a doll of photographs on a phone. */
@@ -28,6 +29,17 @@ export function listSavedOutfits(cursor: string | undefined): Promise<Page<Outfi
   }
 
   return request<Page<Outfit>>(`/outfits/saved?${query.toString()}`);
+}
+
+/** The worn outfits, the most recently worn first, a page at a time. */
+export function listWornOutfits(cursor: string | undefined): Promise<Page<WornOutfit>> {
+  const query = new URLSearchParams({ limit: String(PAGE_SIZE) });
+
+  if (cursor !== undefined) {
+    query.set('cursor', cursor);
+  }
+
+  return request<Page<WornOutfit>>(`/outfits/worn?${query.toString()}`);
 }
 
 /** Null takes the reaction back. */
