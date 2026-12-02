@@ -8,7 +8,7 @@ import { renderApp } from './render-app';
 import { API, server } from './server';
 
 // No canvas and no model in jsdom: the photograph is read, and its background is not cut.
-vi.mock('../src/features/wardrobe/photo/prepare', () => ({
+vi.mock('../src/shared/photo/prepare', () => ({
   UNREADABLE_PHOTO: new Error('unreadable'),
   readPhoto: () =>
     Promise.resolve({

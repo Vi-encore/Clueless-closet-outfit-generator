@@ -3,7 +3,7 @@ import { encode } from './encode';
 import { fitWithin } from './fit-within';
 import { NO_CUTOUT_PROGRESS } from './photo.constants';
 import { cutoutModelFor, cutoutProgress, failureOf, fractionOf } from './photo.utils';
-import type { RecordingCanvas } from '../../../../test/test.interfaces';
+import type { RecordingCanvas } from '../../../test/test.interfaces';
 
 /**
  * A canvas that remembers the size it was given and answers `toBlob` the way a browser

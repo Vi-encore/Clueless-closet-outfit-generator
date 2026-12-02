@@ -2,8 +2,24 @@ import { uk } from '../../shared/i18n/uk';
 import type { Item } from '../wardrobe';
 import { placed } from './auto-fit';
 import { BODY_LIMITS, type MeasurementKey } from '@closet/core';
-import { BACKDROPS, MANNEQUIN_HIDDEN, TYPICAL, type Backdrop } from './doll.constants';
-import type { Fitted, Frame, Placement } from './doll.interfaces';
+import {
+  BACKDROPS,
+  MANNEQUIN_HIDDEN,
+  MARKER_BELOW,
+  MARKER_GAP,
+  TYPICAL,
+  type Backdrop,
+} from './doll.constants';
+import type {
+  Anchors,
+  BodyProfile,
+  Fitted,
+  Frame,
+  Mannequin,
+  Marker,
+  Placement,
+} from './doll.interfaces';
+import { mannequinFrom } from './mannequin-from';
 import { MANNEQUIN } from './mannequin';
 
 export const nameOf = (item: Item) => item.name ?? uk.types[item.type];
@@ -142,4 +158,72 @@ export function typicalOf(measure: MeasurementKey, heightCm: number | null): num
 export function withinLimits(measure: MeasurementKey, value: number | null): boolean {
   const [min, max] = BODY_LIMITS[measure];
   return value === null || (Number.isInteger(value) && value >= min && value <= max);
+}
+
+const within = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
+
+/**
+ * The anchors with one marker moved: its height down by `down` and its width by twice
+ * `across`, since a handle at one end moves both. Heights stay in order from the shoulders
+ * down, a gap apart; widths stay on the photo.
+ */
+export function markerMoved(
+  anchors: Anchors,
+  marker: Marker,
+  across: number,
+  down: number,
+): Anchors {
+  const next = { ...anchors };
+  // The hips go on from where they are drawn, below the waist, until they are moved.
+  const hipY = anchors.hipY ?? markerHeight(anchors, { name: 'hips', y: 'hipY' });
+
+  if (marker.y !== undefined) {
+    const value = (marker.y === 'hipY' ? hipY : anchors[marker.y]) + down;
+    const set = anchors.hipY !== undefined;
+    const [low, high] = {
+      shoulderY: [MARKER_GAP, anchors.waistY - MARKER_GAP],
+      waistY: [anchors.shoulderY + MARKER_GAP, (set ? hipY : anchors.ankleY) - MARKER_GAP],
+      hipY: [anchors.waistY + MARKER_GAP, anchors.ankleY - MARKER_GAP],
+      ankleY: [(set ? hipY : anchors.waistY) + MARKER_GAP, 1 - MARKER_GAP],
+    }[marker.y] as [number, number];
+    next[marker.y] = within(value, low, high);
+  }
+
+  if (marker.width !== undefined) {
+    next[marker.width] = within(anchors[marker.width] + across * 2, MARKER_GAP, 1);
+  }
+
+  return next;
+}
+
+/** Where a marker's line is drawn, as a share of the photo's height. */
+export function markerHeight(anchors: Anchors, marker: Marker): number {
+  const own = marker.y === undefined ? undefined : anchors[marker.y];
+
+  if (own !== undefined) {
+    return own;
+  }
+
+  // No height of its own yet: just below the line it follows.
+  const follows = marker.y === 'hipY' ? 'waistY' : (marker.below ?? 'waistY');
+  return Math.min(1 - MARKER_GAP, anchors[follows] + MARKER_BELOW);
+}
+
+/** The doll's mannequin for a saved profile, by the base it chose. */
+export function mannequinOf(profile: BodyProfile | undefined): Mannequin {
+  if (profile?.dollBase === 'photo' && profile.photo !== null) {
+    const { width, height, anchors, url, rotation } = profile.photo;
+    // The photo is the figure: no head or outline is drawn over it.
+    return {
+      width,
+      height,
+      anchors,
+      image: url,
+      imageRotation: rotation,
+      head: { cx: 0, cy: 0, r: 0 },
+      body: '',
+    };
+  }
+
+  return profile?.dollBase === 'measured' ? mannequinFrom(profile) : MANNEQUIN;
 }

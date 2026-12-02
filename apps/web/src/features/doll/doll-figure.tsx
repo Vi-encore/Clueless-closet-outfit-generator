@@ -28,7 +28,7 @@ export function DollFigure({
   return (
     <figure
       aria-label={uk.outfits.doll}
-      className="doll relative m-0 w-full overflow-hidden"
+      className="doll faint-plaid relative m-0 w-full overflow-hidden"
       data-backdrop={backdrop}
       style={{ paddingInline: DOLL_SIDE_ROOM, backgroundColor: BACKDROPS[backdrop] }}
     >
@@ -45,16 +45,27 @@ export function DollFigure({
             viewBox={`0 0 ${mannequin.width} ${mannequin.height}`}
             aria-hidden="true"
           >
-            <circle
-              {...mannequin.head}
-              className="fill-[silver] stroke-[gray] stroke-[0.5]"
-              style={fill}
-            />
-            <path
-              d={mannequin.body}
-              className="fill-[silver] stroke-[gray] stroke-[0.5]"
-              style={fill}
-            />
+            {mannequin.image === undefined ? (
+              <>
+                <circle
+                  {...mannequin.head}
+                  className="fill-[silver] stroke-[gray] stroke-[0.5]"
+                  style={fill}
+                />
+                <path
+                  d={mannequin.body}
+                  className="fill-[silver] stroke-[gray] stroke-[0.5]"
+                  style={fill}
+                />
+              </>
+            ) : (
+              <image
+                href={mannequin.image}
+                width={mannequin.width}
+                height={mannequin.height}
+                transform={`rotate(${mannequin.imageRotation ?? 0} ${mannequin.width / 2} ${mannequin.height / 2})`}
+              />
+            )}
           </svg>
         )}
         {worn.map(({ item, src, placement }) => (

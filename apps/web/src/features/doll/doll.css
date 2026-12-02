@@ -59,21 +59,102 @@
   border: 1px solid gray;
 }
 
-/* Every doll stands on its backdrop colour with a faint plaid over it, Cher's from the
-   desktop at half the size: something to look at in a screenshot, too faint to
-   argue with the clothes. Light threads on the darker backdrops, dark on the light one. */
-.doll {
-  --doll-plaid-band: rgb(255 255 255 / 4%);
-  --doll-plaid-thread: rgb(255 255 255 / 7%);
-
-  background-image:
-    repeating-linear-gradient(90deg, transparent 0 30px, var(--doll-plaid-band) 30px 39px),
-    repeating-linear-gradient(0deg, transparent 0 30px, var(--doll-plaid-band) 30px 39px),
-    repeating-linear-gradient(90deg, transparent 0 12px, var(--doll-plaid-thread) 12px 13px),
-    repeating-linear-gradient(0deg, transparent 0 12px, var(--doll-plaid-thread) 12px 13px);
+/* Every doll stands on its backdrop colour with the faint plaid over it (`.faint-plaid`,
+   retro.css): light threads on the darker backdrops, the plaid's own dark ones on the
+   light one. */
+.doll:not([data-backdrop='light']) {
+  --faint-plaid-band: rgb(255 255 255 / 4%);
+  --faint-plaid-thread: rgb(255 255 255 / 7%);
 }
 
-.doll[data-backdrop='light'] {
-  --doll-plaid-band: rgb(59 42 77 / 3.5%);
-  --doll-plaid-thread: rgb(59 42 77 / 6%);
+/* The markers on a base photo: each line is a control you grab anywhere along it, with a
+   dot at its end where it has a width. The one being moved is thicker and pink. */
+/* Room beside the photo for the lines' ends and their dots, on the dolls' faint plaid. */
+.marker-stage {
+  width: fit-content;
+  padding: 12px 56px;
+  background-color: #f4eefa;
+  box-shadow:
+    inset 1px 1px grey,
+    inset -1px -1px #fff;
+}
+
+.marker-editor {
+  touch-action: none;
+}
+
+.marker,
+.marker:not(:disabled):hover,
+.marker:not(:disabled):active {
+  position: absolute;
+  height: 20px;
+  min-width: 0;
+  margin-top: -10px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  cursor: grab;
+  touch-action: none;
+}
+
+.marker:focus-visible {
+  outline: none;
+}
+
+.marker-line {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  margin-top: -1px;
+  background: #7b2d8e;
+}
+
+.marker-dot {
+  position: absolute;
+  top: 50%;
+  right: -9px;
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
+  border: 2px solid #7b2d8e;
+  border-radius: 50%;
+  background: white;
+}
+
+.marker[data-active='true'] {
+  cursor: grabbing;
+  z-index: 1;
+}
+
+.marker[data-active='true'] .marker-line {
+  height: 5px;
+  margin-top: -2.5px;
+  background: #ec5fa4;
+}
+
+.marker[data-active='true'] .marker-dot {
+  border-color: #ec5fa4;
+  background: #ec5fa4;
+}
+
+/* Each line's name, at its left end, small enough to leave the photo in sight. */
+.marker-label {
+  position: absolute;
+  bottom: 50%;
+  left: 2px;
+  margin-bottom: 2px;
+  padding: 0 3px;
+  font-size: 10px;
+  line-height: 1.3;
+  color: white;
+  background: #7b2d8e;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.marker[data-active='true'] .marker-label {
+  background: #ec5fa4;
 }

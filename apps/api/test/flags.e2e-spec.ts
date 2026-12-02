@@ -1,3 +1,4 @@
+import { FLAG_DEFAULTS } from '@closet/core';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
@@ -30,6 +31,6 @@ describe('Requirement: The flags can be read by anybody', () => {
     const response = await request(app.getHttpServer()).get('/flags');
 
     expect(response.status).toBe(200);
-    expect(response.body).toEqual({ photoCutout: false });
+    expect(response.body).toEqual({ ...FLAG_DEFAULTS, photoCutout: false });
   });
 });

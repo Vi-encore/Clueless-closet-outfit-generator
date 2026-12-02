@@ -1,4 +1,5 @@
 import { BODY_LIMITS, type ItemType, type MeasurementKey } from '@closet/core';
+import type { Marker } from './doll.interfaces';
 import { uk } from '../../shared/i18n/uk';
 
 /**
@@ -131,3 +132,68 @@ export const SKIN_TONES = {
 
 /** The skin tones as a list, for drawing their choices in order. */
 export const SKIN_TONE_LIST = Object.entries(SKIN_TONES) as [keyof typeof SKIN_TONES, string][];
+
+/**
+ * Which of MediaPipe's 33 pose landmarks the doll reads: shoulders, hips, ankles, and the
+ * heel and toe of each foot.
+ */
+export const LANDMARKS = {
+  shoulders: [11, 12],
+  hips: [23, 24],
+  ankles: [27, 28],
+  feet: [29, 30, 31, 32],
+} as const;
+
+/**
+ * From joints to the body's outline. Pose landmarks are joints, inside the body: the line
+ * across the shoulders is wider than the shoulder joints are apart, the hips much wider
+ * than the hip joints. The waist sits this far from the shoulders towards the hips.
+ * Tuned on a test photo.
+ */
+export const POSE_FIT = {
+  shoulderSpread: 1.25,
+  hipSpread: 1.7,
+  feetSpread: 1.15,
+  waistBetween: 0.6,
+} as const;
+
+/**
+ * Where the pose model's runtime and the model itself come from: the WebAssembly files of
+ * the installed package's exact version, and Google's lite model, the smallest and quick
+ * enough for one photo. Fetched the first time a base photo is taken, never before.
+ */
+export const POSE_WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm';
+export const POSE_MODEL =
+  'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+
+/** The markers on a base photo, from the top. */
+export const MARKERS: readonly Marker[] = [
+  { name: 'shoulders', y: 'shoulderY', width: 'shoulderWidth' },
+  { name: 'waist', y: 'waistY' },
+  { name: 'hips', y: 'hipY', width: 'hipWidth' },
+  { name: 'ankles', y: 'ankleY' },
+  { name: 'feet', width: 'feetWidth', below: 'ankleY' },
+];
+
+/**
+ * How far below its anchor a line is drawn that has no height of its own yet: the feet
+ * under the ankles, and the hips under the waist until they are set apart.
+ */
+export const MARKER_BELOW = 0.06;
+
+/** How far an arrow key moves a marker, as a share of the photo. */
+export const MARKER_STEP = 0.005;
+
+/** How close the lines may come to one another, from the shoulders down. */
+export const MARKER_GAP = 0.02;
+
+/** Which way each arrow key moves a marker: across widens it, down lowers it. */
+export const MARKER_ARROWS: Readonly<Record<string, readonly [number, number]>> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
+
+/** The key a base photo carries in the draft until it is uploaded and given its own. */
+export const NEW_PHOTO_KEY = 'new';

@@ -41,4 +41,5 @@ export function ownerOf(folder: PhotoFolder, key: string): string | null {
 const KEY_PATTERNS: Record<PhotoFolder, RegExp> = {
   items: /^items\/([0-9a-f-]{36})\/[0-9a-f-]{36}\.(?:webp|jpg|png)$/,
   diary: /^diary\/([0-9a-f-]{36})\/[0-9a-f-]{36}\.(?:webp|jpg|png)$/,
+  body: /^body\/([0-9a-f-]{36})\/[0-9a-f-]{36}\.(?:webp|jpg|png)$/,
 };

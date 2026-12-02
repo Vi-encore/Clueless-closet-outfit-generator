@@ -234,12 +234,12 @@ What to lay down in early steps so that later features can be added without rewo
 
 ### Step 14 (optional) — your own doll base
 **Change:** `add-custom-doll-base`.
-**Goal:** first a mannequin from measurements (height, circumferences → SVG silhouette and anchors), then fitting an item by hand once (`add-doll-fit`), then marking an item's body on the fitting screen, so a top photographed with spread sleeves is sized by its body (`add-item-body-marks`), then your own photo: a full-length photo → background removal → automatic anchors (MediaPipe Pose Landmarker) → manual marker adjustment. Details in [try-on.md](try-on.md#mannequin-from-your-measurements).
+**Goal:** first a mannequin from measurements (height, circumferences → SVG silhouette and anchors), then fitting an item by hand once (`add-doll-fit`), then marking an item's body on the fitting screen, so a top photographed with spread sleeves is sized by its body (`add-item-body-marks`), then your own photo (`add-photo-doll-base`): a full-length photo → background removal → automatic anchors (MediaPipe Pose Landmarker) → manual marker adjustment. Details in [try-on.md](try-on.md#mannequin-from-your-measurements).
 **What you'll learn:** generating SVG outlines (Bézier curves), ML models in the browser, working with coordinates.
 **Done when:**
 - [x] entered measurements change the silhouette live
-- [ ] an outfit is shown on the measured mannequin and on your own photo
-- [ ] items fitted on the standard mannequin sit on other bases without re-fitting
+- [x] an outfit is shown on the measured mannequin and on your own photo
+- [x] items fitted on the standard mannequin sit on other bases without re-fitting
 - [x] an item fitted by hand once sits the same way in every outfit
 - [x] an item's body can be marked, so its sleeves do not set its size
 

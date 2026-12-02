@@ -198,13 +198,20 @@ Measurements for the [mannequin from your measurements](try-on.md#mannequin-from
 | `heightCm`, `bustCm`, `waistCm`, `hipsCm` | Height and circumferences, whole centimetres |
 | `shoulderCm`, `inseamCm` | Shoulder width, leg length; computed from the rest if empty |
 | `skinTone` | The mannequin's skin tone as `#rrggbb`; empty — neutral grey |
-| `dollBase` | Doll base, a `DOLL_BASES` code from core: `default` / `measured` (`photo` + `referencePhotoId` come with `add-photo-doll-base`) |
+| `dollBase` | Doll base, a `DOLL_BASES` code from core: `default` / `measured` / `photo`; `photo` needs a photo |
+| `photoKey`, `photoWidth`, `photoHeight` | The base photo: its key under `body/<userId>/` and its size in pixels; all empty when there is none |
+| `photoAnchors` | The body's lines on the photo (`anchorsSchema` from core): `shoulderY`, `shoulderWidth`, `waistY`, `hipWidth`, optional `hipY`, `ankleY`, `feetWidth`, as shares of the photo, in order from the shoulders down |
+| `photoRotation` | Degrees clockwise the photo is drawn turned to stand straight, −15…15, default 0 |
 | `updatedAt` | |
 
 Each measurement has a range in core's `BODY_LIMITS` (height 120–220, bust 60–160, waist 45–150, hips 60–170, shoulders 28–60, leg 55–110), shared by the API's check and the client's sliders.
 
 - `GET /body` answers the caller's profile, every field empty on `default` when nothing was saved.
-- `PUT /body` replaces it whole: a field not sent is cleared.
+- `PUT /body` replaces it whole: a field not sent is cleared, the photo included. A photo replaced or cleared is removed from storage after the row is written.
+- `POST /body/photo-url` gives an upload URL for a base photo under the caller's own key; a key of another person or another folder is refused.
+- `GET /body` answers the photo with a short-lived link.
+
+The base photo is a column set on the profile, not a `ReferencePhoto`: one base, owned and read like the measurements. `ReferencePhoto` below stays for the reference photos of AI try-on.
 
 Owner only: no other route reads it, it is not shown to friends and not sent to AI.
 

@@ -1,7 +1,7 @@
 import type { UnwornLine } from '../src/features/stats/stats.interfaces';
 import type { ReactNode } from 'react';
 import type { Relation } from '../src/features/friends/friends.interfaces';
-import type { Box, DrawingCanvas, Size } from '../src/features/wardrobe/photo/photo.interfaces';
+import type { Box, DrawingCanvas, Size } from '../src/shared/photo/photo.interfaces';
 
 /** A canvas for tests that remembers the size of everything drawn on it. */
 export interface RecordingCanvas extends DrawingCanvas {

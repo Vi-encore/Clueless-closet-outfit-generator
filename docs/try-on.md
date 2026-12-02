@@ -18,7 +18,7 @@ Cut-out item photos are layered onto a silhouette / mannequin — like on Cher's
    - **Your own photo** (optional, closer to the film — Cher herself was on the screen) — a full-length photo → background removal → anchors are found by the pose estimation model **MediaPipe Pose Landmarker** (free, right in the browser: shoulders, hips, knees, ankles, feet; the waist is computed between shoulders and hips) → the user adjusts the markers. This is the same base photo that later goes to AI try-on.
 
    Tips for a base photo: full length, facing the camera, phone at waist height from 2–3 m (less distortion), arms slightly away from the body, tight neutral clothes (otherwise your own sleeves or trouser legs will peek out from under the items), a plain background.
-2. **Item bounds.** After background removal, the PNG contains only the item on a transparent background. A pass over the pixels' alpha channel gives the box where the item really starts and ends, and the cut-out is cropped to it before it is saved (`photo/trim.ts`). The stored image then is the item's box, so the doll never reads pixels from storage, which would need CORS on the bucket.
+2. **Item bounds.** After background removal, the PNG contains only the item on a transparent background. A pass over the pixels' alpha channel gives the box where the item really starts and ends, and the cut-out is cropped to it before it is saved (`apps/web/src/shared/photo/trim.ts`). The stored image then is the item's box, so the doll never reads pixels from storage, which would need CORS on the bucket.
 3. **Auto-fit by slot and type:**
    - top — the top edge of the box on the shoulder line, width matched to the shoulder width (with a factor for sleeves);
    - bottom — the top edge on the waist, width matched to the hips;
@@ -54,8 +54,8 @@ Three levels, from simple to complex. For rendering all three are the same: "pic
 | Level | What it is | When |
 |---|---|---|
 | **Standard mannequin** | One drawn SVG silhouette with anchors | PoC, step 10 |
-| **Mannequin from measurements** | The SVG is generated from your parameters | Step 14 (optional) |
-| **Your own photo** | Anchors from MediaPipe (see above) | Step 14 (optional) |
+| **Mannequin from measurements** | The SVG is generated from your parameters | Step 14, built |
+| **Your own photo** | Anchors from MediaPipe, adjusted by hand (below) | Step 14, built |
 
 **Parameters** (all optional; anything not entered falls back to a default):
 - height;
@@ -93,7 +93,24 @@ The person chooses the base and a skin tone on "My doll" (`/doll`); every doll, 
 - An item photo is flat, so it can be stretched horizontally only slightly (±15%), otherwise prints get distorted.
 - **The doll can't show whether something fits:** the item's own dimensions are unknown. A possible later idea: enter the item's length in centimeters → the doll shows where on **your** height a dress ends (mini or midi).
 
-**Privacy:** only you see your measurements. They aren't shown to friends and aren't sent to AI; they're deleted with the account. Data model: [`BodyProfile`](data-model.md#bodyprofile-optional).
+### Your own photo as the base (as built, `add-photo-doll-base`)
+
+On "My doll" the third base, "Моє фото", is offered while the `photoDollBase` flag is on.
+
+1. **Taking it.** Tips first (full length, facing the camera, phone at waist height 2–3 m away, arms a little apart, tight plain clothes, a plain background), then the camera or the gallery.
+2. **In the browser, nothing sent yet** (`features/doll/take-base-photo.ts`):
+   - the photo is read upright;
+   - its background is cut out, as an item's is, when `photoCutout` allows;
+   - the pose is found on it over white by **MediaPipe Pose Landmarker** (`@mediapipe/tasks-vision` 1.2.3, the lite float16 model from Google's model storage, the wasm from jsdelivr, all fetched the first time, on the CPU);
+   - the lines are made from the landmarks (`anchorsFromPose`): shoulders from joints 11–12 × 1.25, hips from 23–24 × 1.7 (their height from those joints too), the waist at 0.6 of the way from the shoulders to the hips, ankles from 27–28, feet from 29–32 × 1.15;
+   - the picture is padded so the body's middle (the mean of shoulders and hips) is in the middle, since every doll centres its items.
+
+   With no pose, or lines out of order, the lines start at typical proportions.
+3. **The markers.** The photo stands on the faint plaid with room beside it. Each line is named and is a control: drag it up and down for its height, away from the middle for its width, or use the arrow keys. The hint under the photo says what the line in hand is for. The waist and the hips move apart, since waists sit high or low. "Нахил фото" turns the photo up to 15° either way to stand straight.
+4. **Saving.** A new photo is uploaded to `body/<userId>/` (`POST /body/photo-url`), then `PUT /body` keeps its key, size, lines and turn. A saved photo is never sent again: only its lines and turn change. The turn is kept as a number and applied wherever the photo is drawn, so nothing is read back from storage.
+5. **Every doll** on the outfit screen, in the diary and in the memories then draws the photo, turned, in place of the mannequin, with no skin tone over it. Items sit by its lines, fits and body marks included. The hips' height is shown for setting their width; a bottom still starts at the waist.
+
+**Privacy:** only you see your measurements. Your base photo is the same: stored under your own key, read only by you, deleted with the account, not shown to friends and not sent to AI. Data model: [`BodyProfile`](data-model.md#bodyprofile-optional).
 
 ## Two types of models
 

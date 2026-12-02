@@ -8,7 +8,7 @@ export { ItemFit } from './item-fit';
 export { ItemTile } from './item-tile';
 export { NewItem } from './new-item';
 export { PhotoPreview } from './photo-preview';
-export { readPhoto } from './photo/prepare';
+export { readPhoto } from '../../shared/photo/prepare';
 export { Wardrobe } from './wardrobe';
 export { archiveItem, listFriendItems } from './wardrobe.api';
 export { itemKeys } from './wardrobe.constants';

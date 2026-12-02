@@ -1,4 +1,4 @@
-import type { DollBase, MeasurementKey } from '@closet/core';
+import type { AnchorsInput, DollBase, MeasurementKey } from '@closet/core';
 import type { Item } from '../wardrobe';
 
 /**
@@ -10,6 +10,8 @@ export interface Anchors {
   shoulderWidth: number;
   waistY: number;
   hipWidth: number;
+  /** Where the hips are widest, when known; only a photo base sets it, apart from the waist. */
+  hipY?: number;
   ankleY: number;
   feetWidth: number;
 }
@@ -23,6 +25,10 @@ export interface Mannequin {
   body: string;
   head: HeadCircle;
   anchors: Anchors;
+  /** A picture drawn as the figure instead of the head and outline: the person's photo. */
+  image?: string;
+  /** Degrees clockwise that picture is drawn turned, about its middle. */
+  imageRotation?: number;
 }
 
 export interface HeadCircle {
@@ -103,6 +109,19 @@ export interface BodyProfile {
   /** `#rrggbb`, or null for the neutral grey. */
   skinTone: string | null;
   dollBase: DollBase;
+  /** The base photo, or null when there is none. */
+  photo: BodyPhoto | null;
+}
+
+/** A base photo as the API answers it: the key to send back, a short-lived link. */
+export interface BodyPhoto {
+  key: string;
+  url: string;
+  width: number;
+  height: number;
+  anchors: AnchorsInput;
+  /** Degrees clockwise it is drawn turned, to stand straight. */
+  rotation: number;
 }
 
 export interface MeasurementRowProps {
@@ -123,4 +142,72 @@ export interface DollEditorProps {
 export interface Base {
   mannequin: Mannequin;
   skinTone: string | null;
+}
+
+/** A base photo just taken: the picture to upload, and what was found on it. */
+export interface TakenPhoto {
+  blob: Blob;
+  /** An object URL of `blob`, to draw it before it is uploaded. */
+  url: string;
+  width: number;
+  height: number;
+  anchors: Anchors;
+  /** Whether a pose was found; when not, the anchors are typical proportions. */
+  found: boolean;
+}
+
+/** Where the API said a base photo may be put. */
+export interface PhotoTarget {
+  key: string;
+  url: string;
+}
+
+export interface PhotoBaseStepProps {
+  /** Whether the background is cut out first, as the `photoCutout` flag says. */
+  cutout: boolean;
+  onTaken: (photo: TakenPhoto) => void;
+}
+
+export interface MarkerEditorProps {
+  photo: BodyPhoto;
+  onChange: (anchors: Anchors) => void;
+  onRotate: (degrees: number) => void;
+}
+
+/** One marker on a base photo: the line it moves, its height and its width, either or both. */
+export interface Marker {
+  name: MarkerName;
+  /** The anchor its height is; none for a line drawn only to show where its width is. */
+  y?: 'shoulderY' | 'waistY' | 'hipY' | 'ankleY';
+  width?: 'shoulderWidth' | 'hipWidth' | 'feetWidth';
+  /** Where a line with no height of its own is drawn: this far below that anchor. */
+  below?: 'waistY' | 'ankleY';
+}
+
+export type MarkerName = 'shoulders' | 'waist' | 'hips' | 'ankles' | 'feet';
+
+/** Where a pointer was when it last moved a marker, in the page's pixels. */
+export interface DragPoint {
+  x: number;
+  y: number;
+}
+
+/** One landmark of a pose, as shares of the photo's width and height. */
+export interface PoseLandmark {
+  x: number;
+  y: number;
+}
+
+/** The doll's lines found on a photo, and how far across it the body's middle is. */
+export interface PhotoAnchors {
+  anchors: Anchors;
+  midline: number;
+}
+
+/** A photo's lines once it is padded so the body's middle is in the middle. */
+export interface CentredPhoto {
+  anchors: Anchors;
+  /** Pixels added on the left; the rest of the difference in width is on the right. */
+  padLeft: number;
+  width: number;
 }

@@ -28,9 +28,9 @@ import { anItem, signedIn } from '../../../test/api-fixtures';
 import { renderApp } from '../../../test/render-app';
 import { API, server } from '../../../test/server';
 import type { HasSlot, Seen } from '../../../test/test.interfaces';
-import { colorsOf, cutOut, cutOutAgain, readPhoto, turn } from './photo/prepare';
-import { CUTOUT_STARTED, CUTOUT_UNFIT } from './photo/photo.constants';
-import { UNREADABLE_PHOTO } from './photo/photo.constants';
+import { colorsOf, cutOut, cutOutAgain, readPhoto, turn } from '../../shared/photo/prepare';
+import { CUTOUT_STARTED, CUTOUT_UNFIT } from '../../shared/photo/photo.constants';
+import { UNREADABLE_PHOTO } from '../../shared/photo/photo.constants';
 import { emptyDraft, withSuggestion } from './tag-form/tag-form.utils';
 import { TagForm } from './tag-form/tag-form';
 import type { Item } from './wardrobe.interfaces';
@@ -39,7 +39,7 @@ const wardrobe = () => screen.findByRole('region', { name: uk.wardrobe.title });
 
 // The photo pipeline needs a canvas and a model, and jsdom has neither. What it does to
 // pixels is checked in `photo.spec.ts` and on a phone; here it answers as it would.
-vi.mock('./photo/prepare', () => ({
+vi.mock('../../shared/photo/prepare', () => ({
   UNREADABLE_PHOTO: new Error('unreadable'),
   readPhoto: vi.fn(),
   cutOut: vi.fn(),
